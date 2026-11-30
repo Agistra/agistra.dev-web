@@ -34,6 +34,7 @@ The recommended layout is your project folder next to the hub:
 my-hub/
   projects/
     my-project/
+      README.md
       health.json
       task_1_todo_create-test-suite.md
       task_2_todo_expand-readme.md
@@ -42,8 +43,8 @@ my-project/
   README.md
 ```
 
-The task file names depend on what scan finds in your project. The ones above are from scanning a tiny
-project with no tests.
+The task file names and how many there are depend on what scan finds in your project. The ones above are an
+example from a tiny project with no tests.
 
 Scan also prints a score from 0.0 to 1.0 for six perspectives (system, test, user, analytics, debug and
 context) and saves the scores to `projects/<project>/health.json`. Run it again at any time. It skips

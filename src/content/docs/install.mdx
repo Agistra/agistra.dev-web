@@ -12,6 +12,7 @@ gets the hub onto your machine. The next page, [Set up](/docs/set-up/), configur
 
 - **Node.js 22 or later**, from [nodejs.org](https://nodejs.org).
 - **Claude Code**: install it from [Anthropic's setup guide](https://docs.claude.com/en/docs/claude-code/setup).
+  It needs an Anthropic account and a login; `claude` asks you to sign in on first start.
   The hub also ships agent profiles for Cursor, GitHub Copilot and Codex; for those, open the hub folder in the tool.
 - **Git for Windows**, on Windows only, from [git-scm.com/download/win](https://git-scm.com/download/win).
   Claude Code uses its Git Bash for the Bash tool. Without it, Claude Code falls back to PowerShell.
@@ -31,10 +32,10 @@ anywhere else.
 ### 2. From the release zip
 
 1. Open the [latest release](https://github.com/Agistra/agistra.dev/releases/latest) and download two
-   files: `agistra.dev-X.Y.Z.zip` and `agistra.dev-X.Y.Z.zip.sha256`. Put them in an empty folder.
+   files: `agistra.dev-X.Y.Z.zip` and `agistra.dev-X.Y.Z.zip.sha256`. Download these two files, not GitHub's "Source code" archives. Put them in an empty folder.
    Replace `X.Y.Z` with the release version in every command below.
 2. Check the checksum. In PowerShell, print both values and confirm they are equal (ignore upper and
-   lower case):
+   lower case). The `.sha256` file shows the hash followed by the file name; compare the hash part:
 
    ```powershell
    (Get-FileHash -Algorithm SHA256 .\agistra.dev-X.Y.Z.zip).Hash

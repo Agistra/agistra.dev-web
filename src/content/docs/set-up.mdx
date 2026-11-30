@@ -16,19 +16,20 @@ Setup writes your `workspace.config.json`, personalises the agent profiles, and 
 On the first run it also installs the hub's dependencies, so you do not need a separate `npm install`.
 That can take a minute or two.
 
-It asks for your name and role, which personalise the agent profiles. In v1.6.0 it also asks, in order:
+Setup asks its questions one by one in the terminal, and you answer each one there. Your name and role personalise the agent profiles. In v1.6.0 it asks, in order:
 
 - Your name (required), your role (default Technical Lead) and your organisation or team name (required).
 - An optional display name for each agent.
-- Whether you work with a remote team, and if so whether it uses Telegram. The answer is no for most people.
+- Whether you work with a remote team, and if so whether it uses Telegram. The answer is no for most people. Choosing Telegram adds three more questions: the bot token (a hidden prompt), the bot handle and the group ID.
 - Whether you will use GitHub-based workflows (agents open PRs with `gh`).
 - Whether to generate the Cursor identity rule and the GitHub Copilot instructions.
 - Whether to allow the task CLI commands in `.claude/settings.json`.
 - Whether to run nightly memory consolidation (on Windows, a scheduled task), and whether to send error
   reports for 90 days. Both are off by default.
+- Whether to install the Claude Code status line (default yes). This writes a script and a `statusLine` entry into your user-level `~/.claude`, outside the hub folder. Setup skips this question if the status line is already installed.
 - Whether to keep the tip of the day on, and whether to install optional skills.
 
-Only your name and organisation are required; every other question has a default. Secrets, such as a
+On the default path, only your name and organisation are required; every other question has a default. Secrets, such as a
 Telegram bot token, go in through a separate hidden prompt and never into a chat.
 
 On Windows PowerShell 5.1, write `npm.cmd` instead of `npm`. Plain `npm` there drops the `--` separator, so

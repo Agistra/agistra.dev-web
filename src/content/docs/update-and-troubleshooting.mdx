@@ -44,28 +44,30 @@ Claude Code uses Git Bash for its Bash tool. Doctor checks for it and warns when
 The check reads the PATH of the shell doctor ran in, so Claude Code started from a different shell may still
 find Bash. To fix it:
 
-1. Install [Git for Windows](https://git-scm.com/download/win), or find your existing `bash.exe`, usually
-   `C:\Program Files\Git\bin\bash.exe`.
-2. Set `CLAUDE_CODE_GIT_BASH_PATH` to the full path of `bash.exe`, in the `env` block of your Claude Code
-   `settings.json`:
+1. Install [Git for Windows](https://git-scm.com/download/win) if you have not. Then find your `bash.exe` by
+   running this in PowerShell. It prints the full path, or `not found`:
+
+   ```powershell
+   $d = Split-Path (Get-Command git.exe).Source
+   while ($d -and -not (Test-Path (Join-Path $d 'bin\bash.exe'))) { $d = Split-Path $d }
+   if ($d) { Join-Path $d 'bin\bash.exe' } else { 'not found' }
+   ```
+
+2. Set `CLAUDE_CODE_GIT_BASH_PATH` to that path. Put it in your Claude Code user settings file,
+   `~/.claude/settings.json` (on Windows, `%USERPROFILE%\.claude\settings.json`). Create the file if it is
+   missing. The minimal content is:
 
    ```json
    {
      "env": {
-       "CLAUDE_CODE_GIT_BASH_PATH": "C:\\Program Files\\Git\\bin\\bash.exe"
+       "CLAUDE_CODE_GIT_BASH_PATH": "<path the snippet printed>"
      }
    }
    ```
 
+   In JSON, write each backslash in the path twice. If the file already has content, add the `env` block
+   alongside the existing keys. The hub's own `.claude/settings.local.json` also works.
 3. Run `npm run doctor` again. It should say `Git Bash found`.
-
-To print where Git Bash is, run this in PowerShell:
-
-```powershell
-$d = Split-Path (Get-Command git.exe).Source
-while ($d -and -not (Test-Path (Join-Path $d 'bin\bash.exe'))) { $d = Split-Path $d }
-if ($d) { Join-Path $d 'bin\bash.exe' } else { 'not found' }
-```
 
 ## PowerShell and npm
 

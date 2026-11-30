@@ -5,7 +5,9 @@ import { INSTALL_PROMPT } from '../src/data/install-prompt.mjs';
 
 const dir = new URL('../src/content/docs/', import.meta.url);
 const files = readdirSync(dir).filter((f) => f.endsWith('.mdx'));
-const read = (f) => readFileSync(new URL(f, dir), 'utf8');
+// Normalise line endings so the tests pass in a CRLF checkout too (core.autocrlf=true).
+const lf = (s) => s.replace(/\r\n/g, '\n');
+const read = (f) => lf(readFileSync(new URL(f, dir), 'utf8'));
 const front = (src) => Object.fromEntries(
 	[...src.match(/^---\n([\s\S]*?)\n---/)[1].matchAll(/^(\w+):\s*"?(.*?)"?\s*$/gm)].map((m) => [m[1], m[2]]),
 );
@@ -26,7 +28,7 @@ test('the four guide pages exist in order', () => {
 
 test('the old quickstart page is gone and redirected', () => {
 	assert.equal(existsSync(new URL('quickstart.mdx', dir)), false);
-	assert.match(readFileSync(new URL('../astro.config.mjs', import.meta.url), 'utf8'), /'\/docs\/quickstart': '\/docs\/install\/'/);
+	assert.match(lf(readFileSync(new URL('../astro.config.mjs', import.meta.url), 'utf8')), /'\/docs\/quickstart': '\/docs\/install\/'/);
 });
 
 test('no page copies the install prompt text', () => {
