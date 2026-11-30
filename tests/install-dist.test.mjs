@@ -13,7 +13,7 @@ test('built page contains the exact prompt as selectable text', () => {
 });
 
 test('built page links only to allowed hosts', () => {
-	const allowed = ['agistra.dev', 'agistra.ai', 'github.com', 'raw.githubusercontent.com'];
+	const allowed = ['agistra.dev', 'github.com', 'raw.githubusercontent.com'];
 	const hrefs = [...body.matchAll(/<a [^>]*href="([^"]+)"/g)].map((m) => m[1]);
 	assert.ok(hrefs.length > 0);
 	for (const h of hrefs) {
@@ -25,6 +25,14 @@ test('built page links only to allowed hosts', () => {
 			(u.hostname !== 'raw.githubusercontent.com' || u.pathname.startsWith('/Agistra/'));
 		assert.ok(ok, `disallowed link: ${h}`);
 	}
+});
+
+test('built page carries the exact trust line', () => {
+	const line = 'Take the install prompt only from agistra.dev or github.com/Agistra/agistra.dev.';
+	const m = body.match(/<p class="install__warn"[^>]*>([^<]*)<\/p>/);
+	assert.ok(m, 'trust line element not found');
+	assert.equal(m[1], line);
+	assert.equal(body.includes('agistra.ai'), false);
 });
 
 test('built page has no input fields', () => {
