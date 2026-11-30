@@ -26,5 +26,5 @@ No newsletter and no comments yet; for now, this is just where the writing lives
 ## Try it yourself
 
 If you want to see the hub run a ticket for real rather than just read about it, start with the
-[quickstart guide](/docs/quickstart/). It walks through cloning the hub, opening it in your tool
-of choice, and adding your first project.
+[install guide](/docs/install/). It walks through installing the hub, setting it up,
+and adding your first project.

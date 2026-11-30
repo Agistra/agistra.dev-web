@@ -9,8 +9,8 @@
     "build": "astro check && astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "test": "node --test tests/install-prompt.test.mjs",
-    "test:dist": "node --test tests/install-dist.test.mjs"
+    "test": "node --test tests/install-prompt.test.mjs tests/docs.test.mjs",
+    "test:dist": "node --test tests/install-dist.test.mjs tests/docs-dist.test.mjs"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.4",
