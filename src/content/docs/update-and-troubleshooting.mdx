@@ -1,0 +1,80 @@
+---
+title: "Update and troubleshooting"
+description: "Move to a new hub release, read doctor warnings, fix Git Bash on Windows, and find help."
+order: 3
+---
+
+## Update to a new release
+
+1. Check whether a newer release exists:
+
+   ```bash
+   npm run version:check
+   ```
+
+2. Update. If you cloned the hub, run `git pull`. If you installed from the zip, download the new
+   release from [GitHub releases](https://github.com/Agistra/agistra.dev/releases), verify it as on the
+   [Install](/docs/install/) page, and copy it over your hub folder. Keep your own files:
+   `workspace.config.json`, `.env`, `memory/` and `projects/`.
+3. Run doctor:
+
+   ```bash
+   npm run doctor
+   ```
+
+   If it reports missing hub hooks or settings, run `npm run setup` to restore them.
+
+## Read the doctor result
+
+Doctor exits with code 0 when all is clear, 1 when at least one check fails, and 2 when there are only
+warnings. A warning prints a line starting with a warning sign, and an arrow line under it says what to do.
+Run doctor again after each fix.
+
+Checks that show a dash were skipped because you did not turn that feature on, for example the relay, nightly
+dreaming or error reports. They do not count against you.
+
+## Git Bash on Windows
+
+Claude Code uses Git Bash for its Bash tool. Doctor checks for it and warns when it cannot find one:
+
+```text
+⚠  git bash (claude code)   Claude Code will have no Bash tool on this machine (Git Bash not found).
+```
+
+The check reads the PATH of the shell doctor ran in, so Claude Code started from a different shell may still
+find Bash. To fix it:
+
+1. Install [Git for Windows](https://git-scm.com/download/win), or find your existing `bash.exe`, usually
+   `C:\Program Files\Git\bin\bash.exe`.
+2. Set `CLAUDE_CODE_GIT_BASH_PATH` to the full path of `bash.exe`, in the `env` block of your Claude Code
+   `settings.json`:
+
+   ```json
+   {
+     "env": {
+       "CLAUDE_CODE_GIT_BASH_PATH": "C:\\Program Files\\Git\\bin\\bash.exe"
+     }
+   }
+   ```
+
+3. Run `npm run doctor` again. It should say `Git Bash found`.
+
+To print where Git Bash is, run this in PowerShell:
+
+```powershell
+$d = Split-Path (Get-Command git.exe).Source
+while ($d -and -not (Test-Path (Join-Path $d 'bin\bash.exe'))) { $d = Split-Path $d }
+if ($d) { Join-Path $d 'bin\bash.exe' } else { 'not found' }
+```
+
+## PowerShell and npm
+
+In Windows PowerShell 5.1, write `npm.cmd` for `npm` whenever a command has `--` in it. Plain `npm` drops the
+separator, so the flag after it fails. Use `curl.exe`, not `curl`, because PowerShell 5 maps `curl` to a
+different command. In Git Bash, use the plain commands.
+
+## Get help
+
+- Run `npm run doctor` for a health overview of your hub configuration.
+- Open an issue at [github.com/Agistra/agistra.dev](https://github.com/Agistra/agistra.dev).
+- If the install prompt looks wrong, take it only from agistra.dev or github.com/Agistra/agistra.dev.

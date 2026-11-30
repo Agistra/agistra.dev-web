@@ -6,10 +6,10 @@ const base = import.meta.env.BASE_URL;
 const entries = (await getCollection('docs')).sort((a, b) => a.data.order - b.data.order);
 ---
 
-<Layout title="Docs — agistra.dev" description="Quickstart and setup guidance for agistra.dev.">
+<Layout title="Docs — agistra.dev" description="Install the free Agistra Dev hub, set it up, and add your first project.">
 	<section class="container docs">
 		<h1 class="docs__heading">Docs</h1>
-		<p class="docs__intro">Quickstart and setup guidance. More is on the way.</p>
+		<p class="docs__intro">Install the free hub, set it up, and add your first project.</p>
 
 		{
 			entries.length === 0 ? (

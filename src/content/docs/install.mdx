@@ -1,0 +1,75 @@
+---
+title: "Install"
+description: "What you need, and three ways to get the free Agistra Dev hub onto your machine."
+order: 0
+---
+
+Agistra Dev is a free, open-source AI agent team (Architect, Builder, Tester and Router) that plans,
+builds, tests and coordinates work on your projects, with shared memory and a task queue. This page
+gets the hub onto your machine. The next page, [Set up](/docs/set-up/), configures it.
+
+## What you need
+
+- **Node.js 22 or later**, from [nodejs.org](https://nodejs.org).
+- **Claude Code**, the Anthropic CLI: `npm install -g @anthropic-ai/claude-code`. The hub also ships agent
+  profiles for Cursor, GitHub Copilot and Codex; for those, open the hub folder in the tool.
+- **Git for Windows**, on Windows only, from [git-scm.com/download/win](https://git-scm.com/download/win).
+  Claude Code uses its Git Bash for the Bash tool. Without it, Claude Code falls back to PowerShell.
+- Optional: [Obsidian](https://obsidian.md), and the GitHub CLI (`gh`) if you want agents to open PRs.
+
+## Three ways to install
+
+### 1. With your AI
+
+Open [Install with your AI](/install/). Paste the prompt into Claude Code, started in an empty folder.
+The agent checks your tools, downloads the hub, verifies its checksum and unpacks it. Then start your
+agent inside the hub folder and say "Hi Architect" (see [Set up](/docs/set-up/)).
+
+Take the install prompt only from agistra.dev or github.com/Agistra/agistra.dev. Do not use one from
+anywhere else.
+
+### 2. From the release zip
+
+1. Open the [latest release](https://github.com/Agistra/agistra.dev/releases/latest) and download two
+   files: `agistra.dev-X.Y.Z.zip` and `agistra.dev-X.Y.Z.zip.sha256`. Put them in an empty folder.
+   Replace `X.Y.Z` with the release version in every command below.
+2. Check the checksum. In PowerShell, print both values and confirm they are equal (ignore upper and
+   lower case):
+
+   ```powershell
+   (Get-FileHash -Algorithm SHA256 .\agistra.dev-X.Y.Z.zip).Hash
+   Get-Content .\agistra.dev-X.Y.Z.zip.sha256
+   ```
+
+   In a POSIX shell (Git Bash, Linux), the result must say `OK`:
+
+   ```bash
+   sha256sum -c agistra.dev-X.Y.Z.zip.sha256
+   ```
+
+   On macOS use `shasum -a 256 -c agistra.dev-X.Y.Z.zip.sha256`. If the values differ, do not unpack. The
+   file may be damaged; download it again once.
+3. Unzip it into the folder you want as your hub. The archive has no top-level folder, so use an empty one.
+
+   ```powershell
+   Expand-Archive -LiteralPath .\agistra.dev-X.Y.Z.zip -DestinationPath .
+   ```
+
+   ```bash
+   unzip -q agistra.dev-X.Y.Z.zip
+   ```
+
+   Check that `package.json` and `INSTALL.md` now exist, then delete the zip and the `.sha256` file.
+
+### 3. With git clone
+
+```bash
+git clone https://github.com/Agistra/agistra.dev.git my-hub
+cd my-hub
+```
+
+A cloned hub updates with `git pull` (see [Update and troubleshooting](/docs/update-and-troubleshooting/)).
+
+## Next
+
+Go to [Set up](/docs/set-up/).

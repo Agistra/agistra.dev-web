@@ -1,0 +1,61 @@
+---
+title: "First project"
+description: "Point the hub at a project with npm run scan and get a first batch of task files."
+order: 2
+---
+
+Do this after [Set up](/docs/set-up/) finishes and `npm run doctor` is clean.
+
+## Scan your project
+
+Every time you add a project, run `scan` on it. It adds the project to `projects/` and generates a first
+batch of task files from what it finds.
+
+```bash
+npm run scan <my-project>
+```
+
+A project folder next to the hub is found by its folder name. A project anywhere else is added by its full
+path. Add `--name <name>` to register it under another name:
+
+```bash
+npm run scan -- "/path/to/some folder/my-app"
+```
+
+The hub records the path as `projects.<name>.repoPath` in `workspace.config.json`, and later runs use the
+name. A name that is not registered and has no folder next to the hub gets an error that says so, and
+nothing is written.
+
+## Folder layout
+
+The recommended layout is your project folder next to the hub:
+
+```text
+my-hub/
+  projects/
+    my-project/
+      health.json
+      task_1_todo_create-test-suite.md
+      task_2_todo_expand-readme.md
+my-project/
+  src/
+  README.md
+```
+
+The task file names depend on what scan finds in your project. The ones above are from scanning a tiny
+project with no tests.
+
+Scan also prints a score from 0.0 to 1.0 for six perspectives (system, test, user, analytics, debug and
+context) and saves the scores to `projects/<project>/health.json`. Run it again at any time. It skips
+findings that already have task files.
+
+## Where to go next
+
+- [Full CLI reference](https://github.com/Agistra/agistra.dev#cli-reference): every command, including
+  `dispatch`, `advance` and `launch`.
+- [Task file format](https://github.com/Agistra/agistra.dev#task-file-format): the front matter every task
+  file follows.
+- [Agent memory](https://github.com/Agistra/agistra.dev#agent-memory): how HOT, WARM and COLD memory
+  persists across sessions.
+- [Project health scanner](https://github.com/Agistra/agistra.dev#project-health-scanner): what `scan`
+  measures.
