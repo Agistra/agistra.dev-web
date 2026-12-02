@@ -12,7 +12,7 @@ const front = (src) => Object.fromEntries(
 	[...src.match(/^---\n([\s\S]*?)\n---/)[1].matchAll(/^(\w+):\s*"?(.*?)"?\s*$/gm)].map((m) => [m[1], m[2]]),
 );
 
-test('the four guide pages exist in order', () => {
+test('the five guide pages exist in order', () => {
 	const pages = files.map((f) => ({ f, ...front(read(f)) })).sort((a, b) => a.order - b.order);
 	assert.deepEqual(
 		pages.map((p) => [p.f, p.title, Number(p.order)]),
@@ -20,7 +20,8 @@ test('the four guide pages exist in order', () => {
 			['install.mdx', 'Install', 0],
 			['set-up.mdx', 'Set up', 1],
 			['first-project.mdx', 'First project', 2],
-			['update-and-troubleshooting.mdx', 'Update and troubleshooting', 3],
+			['customising.mdx', 'Add your own skills, rules and tips', 3],
+			['update-and-troubleshooting.mdx', 'Update and troubleshooting', 4],
 		],
 	);
 	for (const p of pages) assert.ok(p.description.length > 10, p.f);
@@ -48,4 +49,12 @@ test('the install page links to /install/ and states the trust line', () => {
 test('the pages mention the windows-specific commands', () => {
 	assert.ok(read('set-up.mdx').includes('npm.cmd'));
 	assert.ok(read('update-and-troubleshooting.mdx').includes('CLAUDE_CODE_GIT_BASH_PATH'));
+});
+
+test('the customising page links from the quickstart next steps and states the rules', () => {
+	assert.ok(read('first-project.mdx').includes('](/docs/customising/)'));
+	const src = read('customising.mdx');
+	for (const t of ['custom/agents/<agent>-custom.md', 'custom/skills/<skill>/SKILL.md', 'custom/tips.json', 'never override', 'never touch']) {
+		assert.ok(src.includes(t), t);
+	}
 });
