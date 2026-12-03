@@ -11,6 +11,8 @@ export default defineConfig({
 	// MDX lets the docs collection embed interactive React islands inline with prose.
 	// The pinned integration version remains compatible with Astro 4.
 	integrations: [react(), sitemap(), mdx()],
+	// The old Quickstart page became the Install guide; keep the old address working.
+	redirects: { '/docs/quickstart': '/docs/install/' },
 	output: 'static',
 	// "css-variables" lets the code-block colours follow the active theme (see global.css).
 	markdown: { shikiConfig: { theme: 'css-variables' } },

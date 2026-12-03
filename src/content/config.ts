@@ -1,6 +1,6 @@
 import { defineCollection, z } from 'astro:content';
 
-// `docs` collection: quickstart/install guidance (task_3 fills in the real content set).
+// `docs` collection: install and setup guides (task_13).
 // Shape mirrors the `blog` collection this repo's sibling site (vladsetchin.me) already
 // runs in production, so a future `blog` collection can be added here later without
 // reworking this file — same `type: 'content'` + zod schema pattern, new key added to
