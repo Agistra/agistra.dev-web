@@ -5,19 +5,20 @@ import { readFileSync, existsSync } from 'node:fs';
 
 const page = (p) => readFileSync(new URL(`../dist/${p}`, import.meta.url), 'utf8');
 
-test('docs index lists the four pages in order', () => {
+test('docs index lists the five pages in order', () => {
 	const html = page('docs/index.html');
 	const hrefs = [...html.matchAll(/class="docs__link[^"]*" href="([^"]+)"/g)].map((m) => m[1]);
 	assert.deepEqual(hrefs, [
 		'/docs/install/',
 		'/docs/set-up/',
 		'/docs/first-project/',
+		'/docs/customising/',
 		'/docs/update-and-troubleshooting/',
 	]);
 });
 
 test('each guide page is built', () => {
-	for (const slug of ['install', 'set-up', 'first-project', 'update-and-troubleshooting']) {
+	for (const slug of ['install', 'set-up', 'first-project', 'customising', 'update-and-troubleshooting']) {
 		assert.ok(existsSync(new URL(`../dist/docs/${slug}/index.html`, import.meta.url)), slug);
 	}
 });

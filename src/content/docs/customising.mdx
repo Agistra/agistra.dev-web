@@ -1,0 +1,95 @@
+---
+title: "Add your own skills, rules and tips"
+description: "Use the custom/ folder to add your own skills, agent rules and tips. Updates never touch it."
+order: 3
+---
+
+The agent profiles, skills and tips in your hub are generated. The next update overwrites them, so an edit
+there is lost. To add something of your own, put it in the `custom/` folder at the hub root. Updates never
+touch `custom/`.
+
+## The three paths
+
+One `custom/` folder serves every adapter (Claude Code and the others the hub supports).
+
+| Path | What it holds |
+| --- | --- |
+| `custom/agents/<agent>-custom.md` | Extra rules and skill rows for one agent, for example `custom/agents/builder-custom.md`. |
+| `custom/skills/<skill>/SKILL.md` | A skill of your own. |
+| `custom/tips.json` | Your own tips, in the same entry shape as the hub's tips. |
+
+Deploy and `npm run setup` create one custom file per agent and `custom/tips.json` when they are missing.
+Each agent file holds only a header comment that shows the row format; write below the comment.
+`custom/tips.json` starts with an empty list. Deploys never overwrite or delete anything under `custom/`.
+
+Every agent reads its own custom file after the hub files at the start of a session. A missing or empty
+file means no customisation.
+
+## Worked example: a skill and a Builder row
+
+This adds an internal skill called `release-checklist` and tells Builder when to read it.
+
+1. Create the skill at `custom/skills/release-checklist/SKILL.md`:
+
+   ```markdown
+   ---
+   name: release-checklist
+   description: Steps our team follows before tagging a release. Use when preparing or reviewing a release.
+   argument-hint: "The release version"
+   ---
+
+   # Release checklist
+
+   1. Run the full test suite.
+   2. Update the changelog.
+   3. Tag the release only after the team lead approves.
+   ```
+
+2. Add a row to `custom/agents/builder-custom.md`. The table has the same shape as the Skills table in the
+   agent profiles:
+
+   ```markdown
+   | Skill | When to read | Path |
+   | --- | --- | --- |
+   | release-checklist | Preparing, reviewing or tagging a release | `custom/skills/release-checklist/SKILL.md` |
+   ```
+
+3. Start a new Builder session and ask it to prepare a release. Builder reads the row and loads the skill.
+   A skill can also be matched by its `description`, even without a row. You can add routing lines under
+   the table too, one per line, for example: ``- Load `release-checklist` before tagging any release.``
+
+4. Run `npm run doctor`. The "custom files" check warns when a path named in a custom agent file does not
+   exist, and when `custom/tips.json` does not parse.
+
+## Add your own tips
+
+Add entries to the `tips` list in `custom/tips.json`. The tip of the day picks from these as well as the hub's
+own tips. Each entry has an `id` that is unique in the file and one sentence of `text`:
+
+```json
+{
+  "tips": [
+    { "id": "release-checklist", "text": "Ask Builder to run the release checklist before you tag a release." }
+  ]
+}
+```
+
+An entry can also have a `tiers` list to show it only on some hub types.
+
+## Custom files add, they never override
+
+If a line in a custom file conflicts with a hub rule or the security baseline, the hub rule wins. The agent
+shows you a warning that names each conflicting line. You cannot switch off a safeguard through `custom/`.
+
+## Updates never touch custom/
+
+When you move to a new release, your `custom/` folder stays exactly as it was. Release downloads do not
+include `custom/`, so nothing in a download can replace your files. If your hub is under git, commit
+`custom/` with your other files. See [Update and troubleshooting](/docs/update-and-troubleshooting/).
+
+## Ask Architect to set it up
+
+You do not need to write these files by hand. Ask Architect for a custom skill, for example "add a custom
+skill for our release checklist and give it to Builder". Architect follows its `custom-skills` skill: it
+agrees the name and the agents with you, writes the skill, adds the rows and any tip, and runs
+`npm run doctor`. It edits only files under `custom/`, never the generated ones.
