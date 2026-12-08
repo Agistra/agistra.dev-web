@@ -27,6 +27,10 @@ const entries = (await getCollection('docs')).sort((a, b) => a.data.order - b.da
 				</ul>
 			)
 		}
+
+		<p class="docs__more">
+			See the <a href={`${base}tested-setups/`}>tested setups</a> for the tools and systems we have run Agistra on.
+		</p>
 	</section>
 
 	<style>
@@ -48,6 +52,16 @@ const entries = (await getCollection('docs')).sort((a, b) => a.data.order - b.da
 		.docs__empty {
 			color: var(--color-text-muted);
 			font-family: var(--font-mono);
+		}
+
+		.docs__more {
+			margin-top: var(--space-8);
+			color: var(--color-text-muted);
+		}
+
+		.docs__more a {
+			color: var(--color-nav);
+			text-underline-offset: 3px;
 		}
 
 		.docs__list {
