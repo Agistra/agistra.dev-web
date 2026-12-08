@@ -36,9 +36,18 @@ test('a failing record is dropped', () => {
 	assert.deepEqual(buildRows(data([rec({ result: 'fail' })])), []);
 });
 
-test('a failing newer record does not hide an older pass in the window', () => {
+test('a newer failing release drops the row, even with an older pass', () => {
 	const rows = buildRows(data([rec({ release: '1.6.0' }), rec({ release: '1.6.2', result: 'fail' })]));
-	assert.deepEqual(rows.map((r) => r.release), ['1.6.0']);
+	assert.deepEqual(rows, []);
+});
+
+test('a fail on the newest release drops the row even when another record for it passed', () => {
+	assert.deepEqual(buildRows(data([rec(), rec({ result: 'fail', date: '2026-12-06' })])), []);
+});
+
+test('a newest release that passes after an older fail shows the row', () => {
+	const rows = buildRows(data([rec({ release: '1.6.0', result: 'fail' }), rec({ release: '1.6.2' })]));
+	assert.deepEqual(rows.map((r) => [r.release, r.date]), [['1.6.2', '2026-12-05']]);
 });
 
 test('paid-tier records are dropped, free tiers kept', () => {
@@ -90,7 +99,6 @@ test('the fixture yields exactly the expected rows', () => {
 		['Claude Code 2.1.0', 'macOS 15.2', 'dev', 'AI install', '1.6.2', '2026-12-05'],
 		['No agent (hub commands)', 'Windows 11 24H2', 'dev', 'Hub commands', '1.6.2', '2026-12-05'],
 		['No agent (hub commands)', 'Ubuntu 24.04', 'dev:graph', 'Hub commands', '1.6.1', '2026-11-28'],
-		['Cursor 1.4', 'Windows 11 24H2', 'dev', 'Manual run', '1.6.0', '2026-11-20'],
 	]);
 });
 
@@ -114,7 +122,7 @@ test('invalid data is rejected with a clear message', () => {
 test('loadTestedSetups reads TESTED_SETUPS_FILE and reports the last release', async () => {
 	const out = await loadTestedSetups({ TESTED_SETUPS_FILE: fixture('tested-setups.json') });
 	assert.equal(out.lastRelease, '1.6.2');
-	assert.equal(out.rows.length, 4);
+	assert.equal(out.rows.length, 3);
 });
 
 test('loadTestedSetups fails on a missing file, invalid JSON and a failed fetch, with no fallback', async () => {
@@ -130,7 +138,7 @@ test('with no override, the loader fetches the latest-release asset', async () =
 	const out = await loadTestedSetups({}, async (u) => { url = u; return { ok: true, text: async () => body }; });
 	assert.equal(url, TESTED_SETUPS_URL);
 	assert.equal(url, 'https://github.com/Agistra/agistra.dev/releases/latest/download/tested-setups.json');
-	assert.equal(out.rows.length, 4);
+	assert.equal(out.rows.length, 3);
 });
 
 // ---- wording ---------------------------------------------------------------
@@ -169,7 +177,6 @@ test('built page shows exactly the expected rows and no "support" wording', () =
 			['Claude Code 2.1.0', 'macOS 15.2', 'dev', 'AI install', '1.6.2 · 2026-12-05'],
 			['No agent (hub commands)', 'Windows 11 24H2', 'dev', 'Hub commands', '1.6.2 · 2026-12-05'],
 			['No agent (hub commands)', 'Ubuntu 24.04', 'dev:graph', 'Hub commands', '1.6.1 · 2026-11-28'],
-			['Cursor 1.4', 'Windows 11 24H2', 'dev', 'Manual run', '1.6.0 · 2026-11-20'],
 		]);
 		assert.match(html, /<h1[^>]*>Tested setups<\/h1>/);
 		assert.match(html, /We have not tested setups that are not listed\./);
