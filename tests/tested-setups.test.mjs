@@ -21,7 +21,7 @@ const load = (name) => JSON.parse(readFileSync(fixture(name), 'utf8'));
 const root = fileURLToPath(new URL('..', import.meta.url));
 
 const rec = (over) => ({
-	release: '1.6.2', date: '2026-12-05', tier: 'dev', os: 'macOS', osVersion: '15.2',
+	release: '1.6.2', date: '2026-12-05', tier: 'dev', os: 'macos', osVersion: 'macOS 15.2',
 	tool: 'claude-code', toolVersion: '2.1.0', ran: 'ai-install', result: 'pass', by: 'tester', ...over,
 });
 const data = (records, releases = ['1.6.2', '1.6.1', '1.6.0', '1.5.0']) => ({ generatedAt: 'x', releases, records });
@@ -78,8 +78,8 @@ test('records differing in tool, OS, OS version, tier or what ran are separate g
 	const rows = buildRows(
 		data([
 			rec({}),
-			rec({ os: 'Windows' }),
-			rec({ osVersion: '14.6' }),
+			rec({ os: 'windows', osVersion: 'Windows 11 Pro 24H2' }),
+			rec({ osVersion: 'macOS 14.6' }),
 			rec({ tier: 'dev:graph' }),
 			rec({ ran: 'manual' }),
 			rec({ tool: 'cursor' }),
@@ -89,7 +89,7 @@ test('records differing in tool, OS, OS version, tier or what ran are separate g
 });
 
 test('labels: version after the tool name, and "No agent (hub commands)" for none', () => {
-	const rows = buildRows(data([rec({}), rec({ tool: 'none', toolVersion: '', ran: 'hub-commands' })]));
+	const rows = buildRows(data([rec({}), rec({ tool: 'none', toolVersion: null, ran: 'hub-commands' })]));
 	assert.deepEqual(rows.map((r) => r.toolLabel), ['Claude Code 2.1.0', 'No agent (hub commands)']);
 });
 
@@ -97,13 +97,65 @@ test('the fixture yields exactly the expected rows', () => {
 	const rows = buildRows(load('tested-setups.json')).map((r) => [r.toolLabel, r.os, r.tier, r.ran, r.release, r.date]);
 	assert.deepEqual(rows, [
 		['Claude Code 2.1.0', 'macOS 15.2', 'dev', 'AI install', '1.6.2', '2026-12-05'],
-		['No agent (hub commands)', 'Windows 11 24H2', 'dev', 'Hub commands', '1.6.2', '2026-12-05'],
-		['No agent (hub commands)', 'Ubuntu 24.04', 'dev:graph', 'Hub commands', '1.6.1', '2026-11-28'],
+		['No agent (hub commands)', 'Windows 11 Pro 24H2', 'dev', 'Hub commands', '1.6.2', '2026-12-05'],
+		['No agent (hub commands)', 'Ubuntu 24.04.1 LTS', 'dev:graph', 'Hub commands', '1.6.1', '2026-11-28'],
 	]);
+});
+
+test('the OS column shows the OS once: osVersion alone, never "<os> <osVersion>"', () => {
+	const rows = buildRows(data([rec({ os: 'linux', osVersion: 'Ubuntu 26.04.1 LTS', tool: 'none', toolVersion: null, ran: 'hub-commands' })]));
+	assert.equal(rows[0].os, 'Ubuntu 26.04.1 LTS');
 });
 
 test('the empty fixture yields no rows', () => {
 	assert.deepEqual(buildRows(load('tested-setups-empty.json')), []);
+});
+
+// ---- producer schema -------------------------------------------------------
+
+// Mirrors schemas/tested-setup.schema.json in setchin-agent-profiles (ADR-075),
+// the record shape the producer writes. Fixtures must follow it, so a drifting
+// fixture cannot hide a loader that disagrees with the real asset.
+const SCHEMA_ENUMS = {
+	tier: ['dev', 'dev:graph', 'dev:sub', 'dev:sub:graph', 'ops'],
+	os: ['windows', 'linux', 'macos'],
+	tool: ['claude-code', 'codex', 'cursor', 'copilot', 'none'],
+	ran: ['hub-commands', 'live-agent', 'ai-install', 'manual'],
+	result: ['pass', 'fail'],
+	by: ['tester', 'team-lead', 'ci'],
+};
+const SCHEMA_KEYS = ['release', 'date', 'tier', 'os', 'osVersion', 'tool', 'toolVersion', 'ran', 'result', 'by', 'evidence'];
+
+function schemaProblems(r) {
+	const out = [];
+	for (const k of Object.keys(r)) if (!SCHEMA_KEYS.includes(k)) out.push(`unknown key ${k}`);
+	for (const k of SCHEMA_KEYS.filter((k) => k !== 'evidence')) if (!(k in r)) out.push(`missing ${k}`);
+	if (!/^\d+\.\d+\.\d+$/.test(r.release)) out.push('release is not X.Y.Z');
+	if (!/^\d{4}-\d{2}-\d{2}$/.test(r.date)) out.push('date is not YYYY-MM-DD');
+	for (const [k, allowed] of Object.entries(SCHEMA_ENUMS)) if (!allowed.includes(r[k])) out.push(`${k} "${r[k]}" not in enum`);
+	if (typeof r.osVersion !== 'string' || r.osVersion === '') out.push('osVersion is empty');
+	if (r.tool === 'none' ? r.toolVersion !== null : typeof r.toolVersion !== 'string' || r.toolVersion === '') {
+		out.push(`toolVersion "${r.toolVersion}" invalid for tool "${r.tool}"`);
+	}
+	if ('evidence' in r && (typeof r.evidence !== 'string' || r.evidence === '')) out.push('evidence is empty');
+	return out;
+}
+
+test('the schema check itself rejects a record that breaks the producer rules', () => {
+	assert.deepEqual(schemaProblems(rec({})), []);
+	assert.ok(schemaProblems(rec({ os: 'macOS' })).length > 0);
+	assert.ok(schemaProblems(rec({ tool: 'none', toolVersion: '' })).length > 0);
+	assert.ok(schemaProblems(rec({ toolVersion: null })).length > 0);
+});
+
+test('every record in every fixture follows the producer schema', () => {
+	for (const name of ['tested-setups.json', 'tested-setups-empty.json']) {
+		load(name).records.forEach((r, i) => assert.deepEqual(schemaProblems(r), [], `${name} records[${i}]`));
+	}
+	// the main fixture covers a real tool with a string version and a "none" with null
+	const records = load('tested-setups.json').records;
+	assert.ok(records.some((r) => r.tool !== 'none' && typeof r.toolVersion === 'string' && r.toolVersion !== ''));
+	assert.ok(records.some((r) => r.tool === 'none' && r.toolVersion === null));
 });
 
 // ---- validation and loading ------------------------------------------------
@@ -117,6 +169,18 @@ test('invalid data is rejected with a clear message', () => {
 	assert.throws(() => validateTestedSetups(data([rec({ ran: 'guessed' })])), /records\[0\]\.ran/);
 	assert.throws(() => validateTestedSetups(data([rec({ date: 'yesterday' })])), /records\[0\]\.date/);
 	assert.throws(() => validateTestedSetups(data([rec({ result: undefined })])), /records\[0\]\.result/);
+	// producer schema: os is a lowercase enum
+	for (const os of ['macOS', 'Ubuntu', 'darwin']) assert.throws(() => validateTestedSetups(data([rec({ os })])), /records\[0\]\.os/, os);
+	for (const os of ['windows', 'linux', 'macos']) validateTestedSetups(data([rec({ os })]));
+	// producer schema: toolVersion is null for "none", a non-empty string otherwise
+	const none = { tool: 'none', ran: 'hub-commands' };
+	validateTestedSetups(data([rec({ ...none, toolVersion: null })]));
+	for (const toolVersion of ['', '1.0', undefined]) {
+		assert.throws(() => validateTestedSetups(data([rec({ ...none, toolVersion })])), /records\[0\]\.toolVersion must be null/, String(toolVersion));
+	}
+	for (const toolVersion of [null, '', '  ', undefined, 2]) {
+		assert.throws(() => validateTestedSetups(data([rec({ toolVersion })])), /records\[0\]\.toolVersion must be a non-empty string/, String(toolVersion));
+	}
 });
 
 test('loadTestedSetups reads TESTED_SETUPS_FILE and reports the last release', async () => {
@@ -175,8 +239,8 @@ test('built page shows exactly the expected rows and no "support" wording', () =
 		);
 		assert.deepEqual(bodyRows, [
 			['Claude Code 2.1.0', 'macOS 15.2', 'dev', 'AI install', '1.6.2 · 2026-12-05'],
-			['No agent (hub commands)', 'Windows 11 24H2', 'dev', 'Hub commands', '1.6.2 · 2026-12-05'],
-			['No agent (hub commands)', 'Ubuntu 24.04', 'dev:graph', 'Hub commands', '1.6.1 · 2026-11-28'],
+			['No agent (hub commands)', 'Windows 11 Pro 24H2', 'dev', 'Hub commands', '1.6.2 · 2026-12-05'],
+			['No agent (hub commands)', 'Ubuntu 24.04.1 LTS', 'dev:graph', 'Hub commands', '1.6.1 · 2026-11-28'],
 		]);
 		assert.match(html, /<h1[^>]*>Tested setups<\/h1>/);
 		assert.match(html, /We have not tested setups that are not listed\./);

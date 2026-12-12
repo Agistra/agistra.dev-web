@@ -1,16 +1,21 @@
 {
   "generatedAt": "2026-12-08T00:00:00Z",
-  "releases": ["1.6.2", "1.6.1", "1.6.0", "1.5.0"],
+  "releases": [
+    "1.6.2",
+    "1.6.1",
+    "1.6.0",
+    "1.5.0"
+  ],
   "records": [
-    { "release": "1.6.2", "date": "2026-12-05", "tier": "dev", "os": "macOS", "osVersion": "15.2", "tool": "claude-code", "toolVersion": "2.1.0", "ran": "ai-install", "result": "pass", "by": "tester" },
-    { "release": "1.6.0", "date": "2026-11-20", "tier": "dev", "os": "macOS", "osVersion": "15.2", "tool": "claude-code", "toolVersion": "2.0.5", "ran": "ai-install", "result": "pass", "by": "tester" },
-    { "release": "1.6.2", "date": "2026-12-05", "tier": "dev", "os": "Windows", "osVersion": "11 24H2", "tool": "none", "toolVersion": "", "ran": "hub-commands", "result": "pass", "by": "tester" },
-    { "release": "1.6.1", "date": "2026-11-28", "tier": "dev:graph", "os": "Ubuntu", "osVersion": "24.04", "tool": "none", "toolVersion": "", "ran": "hub-commands", "result": "pass", "by": "tester", "evidence": "https://example.invalid/evidence" },
-    { "release": "1.6.0", "date": "2026-11-20", "tier": "dev", "os": "Windows", "osVersion": "11 24H2", "tool": "cursor", "toolVersion": "1.4", "ran": "manual", "result": "pass", "by": "vlad" },
-    { "release": "1.6.2", "date": "2026-12-05", "tier": "dev", "os": "Windows", "osVersion": "11 24H2", "tool": "cursor", "toolVersion": "1.4", "ran": "manual", "result": "fail", "by": "vlad" },
-    { "release": "1.6.2", "date": "2026-12-05", "tier": "dev", "os": "Ubuntu", "osVersion": "24.04", "tool": "codex", "toolVersion": "0.9", "ran": "live-agent", "result": "fail", "by": "tester" },
-    { "release": "1.6.2", "date": "2026-12-05", "tier": "dev:sub", "os": "macOS", "osVersion": "15.2", "tool": "claude-code", "toolVersion": "2.1.0", "ran": "live-agent", "result": "pass", "by": "tester" },
-    { "release": "1.6.2", "date": "2026-12-05", "tier": "ops", "os": "Ubuntu", "osVersion": "24.04", "tool": "none", "toolVersion": "", "ran": "hub-commands", "result": "pass", "by": "tester" },
-    { "release": "1.5.0", "date": "2026-10-30", "tier": "dev", "os": "macOS", "osVersion": "14.6", "tool": "none", "toolVersion": "", "ran": "hub-commands", "result": "pass", "by": "tester" }
+    { "release": "1.6.2", "date": "2026-12-05", "tier": "dev", "os": "macos", "osVersion": "macOS 15.2", "tool": "claude-code", "toolVersion": "2.1.0", "ran": "ai-install", "result": "pass", "by": "tester" },
+    { "release": "1.6.0", "date": "2026-11-20", "tier": "dev", "os": "macos", "osVersion": "macOS 15.2", "tool": "claude-code", "toolVersion": "2.0.5", "ran": "ai-install", "result": "pass", "by": "tester" },
+    { "release": "1.6.2", "date": "2026-12-05", "tier": "dev", "os": "windows", "osVersion": "Windows 11 Pro 24H2", "tool": "none", "toolVersion": null, "ran": "hub-commands", "result": "pass", "by": "ci" },
+    { "release": "1.6.1", "date": "2026-11-28", "tier": "dev:graph", "os": "linux", "osVersion": "Ubuntu 24.04.1 LTS", "tool": "none", "toolVersion": null, "ran": "hub-commands", "result": "pass", "by": "ci", "evidence": "https://example.invalid/evidence" },
+    { "release": "1.6.0", "date": "2026-11-20", "tier": "dev", "os": "windows", "osVersion": "Windows 11 Pro 24H2", "tool": "cursor", "toolVersion": "1.4", "ran": "manual", "result": "pass", "by": "team-lead" },
+    { "release": "1.6.2", "date": "2026-12-05", "tier": "dev", "os": "windows", "osVersion": "Windows 11 Pro 24H2", "tool": "cursor", "toolVersion": "1.4", "ran": "manual", "result": "fail", "by": "team-lead" },
+    { "release": "1.6.2", "date": "2026-12-05", "tier": "dev", "os": "linux", "osVersion": "Ubuntu 24.04.1 LTS", "tool": "codex", "toolVersion": "0.9", "ran": "live-agent", "result": "fail", "by": "tester" },
+    { "release": "1.6.2", "date": "2026-12-05", "tier": "dev:sub", "os": "macos", "osVersion": "macOS 15.2", "tool": "claude-code", "toolVersion": "2.1.0", "ran": "live-agent", "result": "pass", "by": "tester" },
+    { "release": "1.6.2", "date": "2026-12-05", "tier": "ops", "os": "linux", "osVersion": "Ubuntu 24.04.1 LTS", "tool": "none", "toolVersion": null, "ran": "hub-commands", "result": "pass", "by": "ci" },
+    { "release": "1.5.0", "date": "2026-10-30", "tier": "dev", "os": "macos", "osVersion": "macOS 14.6", "tool": "none", "toolVersion": null, "ran": "hub-commands", "result": "pass", "by": "ci" }
   ]
 }
