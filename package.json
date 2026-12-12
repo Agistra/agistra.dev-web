@@ -9,7 +9,7 @@
     "build": "astro check && astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "test": "node --test tests/install-prompt.test.mjs tests/docs.test.mjs",
+    "test": "node --test tests/install-prompt.test.mjs tests/docs.test.mjs tests/tested-setups.test.mjs",
     "test:dist": "node --test tests/install-dist.test.mjs tests/docs-dist.test.mjs"
   },
   "dependencies": {

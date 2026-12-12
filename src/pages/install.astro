@@ -4,6 +4,8 @@ import InstallPrompt from '../components/InstallPrompt';
 import { SITE } from '../data/site';
 import { INSTALL_DOC_URL } from '../data/install-prompt.mjs';
 
+const base = import.meta.env.BASE_URL;
+
 const steps = [
 	'Download the install guide into your folder with curl, then read the whole file.',
 	'Ask where the hub goes, and use an empty folder.',
@@ -30,7 +32,9 @@ const steps = [
 		<InstallPrompt client:load />
 
 		<p class="install__warn">Take the install prompt only from agistra.dev or github.com/Agistra/agistra.dev.</p>
-		<p class="install__note">Claude Code first; Codex steps are not yet tested.</p>
+		<p class="install__note">
+			Claude Code first; Codex steps are not yet tested. See the <a href={`${base}tested-setups/`}>setups we have tested</a>.
+		</p>
 
 		<h2>What the agent will do</h2>
 		<ol class="install__list">

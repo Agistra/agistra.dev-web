@@ -1,0 +1,14 @@
+{
+  "generatedAt": "2026-12-08T00:00:00Z",
+  "releases": [
+    "1.6.2",
+    "1.6.1",
+    "1.6.0",
+    "1.5.0"
+  ],
+  "records": [
+    { "release": "1.6.2", "date": "2026-12-05", "tier": "dev", "os": "linux", "osVersion": "Ubuntu 24.04.1 LTS", "tool": "codex", "toolVersion": "0.9", "ran": "live-agent", "result": "fail", "by": "tester" },
+    { "release": "1.6.2", "date": "2026-12-05", "tier": "dev:sub", "os": "macos", "osVersion": "macOS 15.2", "tool": "claude-code", "toolVersion": "2.1.0", "ran": "live-agent", "result": "pass", "by": "tester" },
+    { "release": "1.5.0", "date": "2026-10-30", "tier": "dev", "os": "macos", "osVersion": "macOS 14.6", "tool": "none", "toolVersion": null, "ran": "hub-commands", "result": "pass", "by": "ci" }
+  ]
+}

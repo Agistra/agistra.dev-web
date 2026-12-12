@@ -1,0 +1,113 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { loadTestedSetups, RECENT_RELEASE_COUNT } from '../../data/tested-setups.mjs';
+
+// Fails the build on a fetch error or invalid data. See src/data/tested-setups.mjs.
+const { rows, lastRelease } = await loadTestedSetups();
+---
+
+<Layout
+	title="Tested setups — agistra.dev"
+	description="The tool, OS and tier combinations we ran the free Agistra hub on in release testing."
+>
+	<section class="container tested">
+		<h1 class="tested__heading">Tested setups</h1>
+		<p class="tested__intro">
+			These are the setups we ran Agistra on in release testing. We have not tested setups that are not listed.
+		</p>
+
+		{
+			rows.length === 0 ? (
+				<p class="tested__empty">No setups were tested in the last {RECENT_RELEASE_COUNT} releases.</p>
+			) : (
+				<div class="tested__scroll">
+					<table class="tested__table">
+						<thead>
+							<tr>
+								<th scope="col">Tool</th>
+								<th scope="col">OS</th>
+								<th scope="col">Tier</th>
+								<th scope="col">What ran</th>
+								<th scope="col">Last tested</th>
+							</tr>
+						</thead>
+						<tbody>
+							{rows.map((row) => (
+								<tr>
+									<th scope="row">{row.toolLabel}</th>
+									<td>{row.os}</td>
+									<td>{row.tier}</td>
+									<td>{row.ran}</td>
+									<td>
+										{row.release} · {row.date}
+									</td>
+								</tr>
+							))}
+						</tbody>
+					</table>
+				</div>
+			)
+		}
+
+		<p class="tested__note">Built from release test records. Last release: {lastRelease}</p>
+	</section>
+
+	<style>
+		.tested {
+			max-width: var(--content-width);
+			padding-block: var(--space-16);
+		}
+		.tested__heading {
+			font-size: var(--text-4xl);
+			margin-bottom: var(--space-3);
+		}
+		.tested__intro {
+			color: var(--color-text-muted);
+			margin-bottom: var(--space-8);
+		}
+		.tested__empty {
+			color: var(--color-text-muted);
+			font-family: var(--font-mono);
+		}
+		.tested__scroll {
+			overflow-x: auto;
+			border: 1px solid var(--color-border);
+			border-radius: var(--radius);
+			background: var(--color-surface);
+		}
+		.tested__table {
+			width: 100%;
+			border-collapse: collapse;
+			font-size: var(--text-sm);
+		}
+		.tested__table th,
+		.tested__table td {
+			padding: var(--space-3) var(--space-4);
+			text-align: left;
+			vertical-align: top;
+			border-bottom: 1px solid var(--color-border);
+		}
+		.tested__table thead th {
+			background: var(--color-surface-raised);
+			color: var(--color-heading);
+			font-weight: 600;
+			white-space: nowrap;
+		}
+		.tested__table tbody th {
+			font-weight: 600;
+			color: var(--color-heading);
+		}
+		.tested__table tbody tr:last-child th,
+		.tested__table tbody tr:last-child td {
+			border-bottom: 0;
+		}
+		.tested__table td:last-child {
+			white-space: nowrap;
+		}
+		.tested__note {
+			margin-top: var(--space-4);
+			color: var(--color-text-muted);
+			font-size: var(--text-sm);
+		}
+	</style>
+</Layout>
