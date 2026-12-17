@@ -1,0 +1,231 @@
+---
+import { splitCode } from '../../data/integrations.mjs';
+
+interface Row {
+	name: string;
+	purpose: string;
+	enable: string;
+	href: string | null;
+}
+export interface Props {
+	services: Row[];
+	worksIn: Row[];
+	compare: { text: string; href: string } | null;
+}
+
+const { services, worksIn, compare } = Astro.props;
+const groups = [
+	{ id: 'integrations-services', title: 'Services', first: 'Service', rows: services },
+	{ id: 'integrations-works-in', title: 'Works in', first: 'Tool', rows: worksIn },
+].filter((g) => g.rows.length > 0);
+---
+
+<section id="integrations" class="integrations" aria-labelledby="integrations-heading">
+	<div class="container integrations__inner">
+		<h2 id="integrations-heading" class="integrations__heading">Integrations</h2>
+		<p class="integrations__intro">What the free hub connects to, and how to turn each one on.</p>
+
+		{
+			groups.map((group) => (
+				<h3 id={group.id} class="integrations__group">{group.title}</h3>
+				<table class="itable" role="table" aria-labelledby={group.id}>
+					<thead role="rowgroup">
+						<tr role="row">
+							<th scope="col" role="columnheader">{group.first}</th>
+							<th scope="col" role="columnheader">What it's for</th>
+							<th scope="col" role="columnheader">How to turn it on</th>
+						</tr>
+					</thead>
+					<tbody role="rowgroup">
+						{group.rows.map((row) => (
+							<tr role="row">
+								<th scope="row" role="rowheader" data-label={group.first}>
+									{row.href ? (
+										<a href={row.href} target="_blank" rel="noopener noreferrer">{row.name}</a>
+									) : (
+										row.name
+									)}
+								</th>
+								<td role="cell" data-label="What it's for">
+									{splitCode(row.purpose).map((p: { code: boolean; text: string }) => (p.code ? <code>{p.text}</code> : p.text))}
+								</td>
+								<td role="cell" data-label="How to turn it on">
+									{splitCode(row.enable).map((p: { code: boolean; text: string }) => (p.code ? <code>{p.text}</code> : p.text))}
+								</td>
+							</tr>
+						))}
+					</tbody>
+				</table>
+			))
+		}
+
+		{
+			compare && (
+				<p class="integrations__compare">
+					<a href={compare.href} target="_blank" rel="noopener noreferrer">{compare.text}</a>
+					<span aria-hidden="true"> ↗</span>
+				</p>
+			)
+		}
+	</div>
+</section>
+
+<style>
+	.integrations {
+		padding-block: var(--space-16);
+		border-top: 1px solid var(--color-border);
+	}
+
+	.integrations__inner {
+		max-width: var(--max-width);
+	}
+
+	.integrations__heading {
+		font-size: var(--text-3xl);
+		margin-bottom: var(--space-3);
+	}
+
+	.integrations__intro {
+		color: var(--color-text-muted);
+		max-width: 640px;
+		margin-bottom: var(--space-8);
+	}
+
+	.integrations__group {
+		font-size: var(--text-xl);
+		margin-bottom: var(--space-4);
+	}
+
+	.itable {
+		width: 100%;
+		border-collapse: separate;
+		border-spacing: 0;
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius);
+		background: var(--color-surface);
+		font-size: var(--text-sm);
+		margin-bottom: var(--space-8);
+		table-layout: fixed;
+	}
+
+	.itable th,
+	.itable td {
+		padding: var(--space-3) var(--space-4);
+		text-align: left;
+		vertical-align: top;
+		border-bottom: 1px solid var(--color-border);
+		overflow-wrap: anywhere;
+	}
+
+	.itable thead th {
+		background: var(--color-surface-raised);
+		color: var(--color-heading);
+		font-weight: 600;
+	}
+
+	.itable thead th:first-child {
+		border-top-left-radius: var(--radius);
+	}
+
+	.itable thead th:last-child {
+		border-top-right-radius: var(--radius);
+	}
+
+	.itable tbody th {
+		font-family: var(--font-base);
+		font-weight: 600;
+		color: var(--color-heading);
+		line-height: 1.6;
+	}
+
+	.itable tbody th a {
+		color: var(--color-heading);
+	}
+
+	.itable td {
+		color: var(--color-text);
+	}
+
+	.itable thead th:nth-child(1) {
+		width: 20%;
+	}
+
+	.itable thead th:nth-child(2) {
+		width: 36%;
+	}
+
+	.itable thead th:nth-child(3) {
+		width: 44%;
+	}
+
+	.itable tbody tr:last-child th,
+	.itable tbody tr:last-child td {
+		border-bottom: 0;
+	}
+
+	.itable code {
+		font-size: 0.9em;
+		background: var(--color-surface-raised);
+		padding: 0.1em 0.25em;
+		border-radius: var(--radius-sm);
+		overflow-wrap: anywhere;
+	}
+
+	.integrations__compare {
+		color: var(--color-text-muted);
+	}
+
+	.integrations__compare a {
+		color: var(--color-text);
+	}
+
+	/* Phone widths: each row becomes a block, so the table never scrolls sideways. */
+	@media (max-width: 719px) {
+		.itable,
+		.itable tbody,
+		.itable tr,
+		.itable th,
+		.itable td {
+			display: block;
+			width: 100%;
+		}
+
+		.itable thead {
+			position: absolute;
+			width: 1px;
+			height: 1px;
+			overflow: hidden;
+			clip: rect(0, 0, 0, 0);
+			white-space: nowrap;
+		}
+
+		.itable tbody tr {
+			border-bottom: 1px solid var(--color-border);
+			padding-block: var(--space-2);
+		}
+
+		.itable tbody tr:last-child {
+			border-bottom: 0;
+		}
+
+		.itable th,
+		.itable td {
+			border-bottom: 0;
+			padding-block: var(--space-2);
+		}
+
+		.itable tbody th {
+			font-size: var(--text-base);
+		}
+
+		.itable td::before {
+			content: attr(data-label) / '';
+			display: block;
+			font-family: var(--font-mono);
+			font-size: var(--text-xs);
+			letter-spacing: 0.08em;
+			text-transform: uppercase;
+			color: var(--color-text-muted);
+		}
+	}
+</style>
