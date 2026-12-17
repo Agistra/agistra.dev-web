@@ -24,8 +24,8 @@ export const FREE_TIER = 'dev';
 /** Marks the file may give a tier. Anything else on a free entry fails the build. */
 export const MARKS = ['built-in', 'optional', 'add-on'];
 
-/** Free-tier marks that are shown. Remove 'add-on' to leave add-ons off the site. */
-export const SHOWN_MARKS = ['built-in', 'optional', 'add-on'];
+/** Free-tier marks that are shown. An 'add-on' is a paid purchase, never a free entry, so it is never shown. */
+export const SHOWN_MARKS = ['built-in', 'optional'];
 
 /** Entry groups the file uses today. Any other group on a free entry fails the build. */
 export const GROUPS = ['service', 'works-in', 'feature'];
@@ -40,7 +40,7 @@ export const FEATURE_MARKS_SHOWN = ['optional'];
 export const COMPARE_LINK_LIVE = true;
 export const COMPARE_LINK = {
 	text: 'Compare every tier on agistra.ai',
-	href: 'https://agistra.ai/pricing#compare',
+	href: 'https://agistra.ai/pricing/#compare',
 };
 
 const fail = (msg) => {

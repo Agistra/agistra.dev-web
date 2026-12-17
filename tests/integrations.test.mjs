@@ -58,17 +58,30 @@ test('a feature is shown only when the free tier marks it optional', () => {
 	assert.deepEqual(names(rows.services), ['F1']);
 });
 
+test('an add-on on the free tier is never shown, in any group', () => {
+	const rows = buildIntegrations(
+		data(
+			entry({ id: 'a', name: 'A', tiers: { dev: 'add-on' } }),
+			entry({ id: 'b', name: 'B', group: 'works-in', tiers: { dev: 'add-on' } }),
+			entry({ id: 'c', name: 'C', group: 'feature', tiers: { dev: 'add-on' } }),
+			entry({ id: 'd', name: 'D', tiers: { dev: 'built-in' } }),
+		),
+	);
+	assert.deepEqual(names(rows.services), ['D']);
+	assert.deepEqual(rows.worksIn, []);
+});
+
 test('the fixture yields exactly the entries the file marks for the free tier', () => {
 	const file = load('integrations.json');
 	const expected = file.entries
-		.filter((e) => e.tiers.dev && (e.group !== 'feature' || e.tiers.dev === 'optional'))
+		.filter((e) => ['built-in', 'optional'].includes(e.tiers.dev) && (e.group !== 'feature' || e.tiers.dev === 'optional'))
 		.map((e) => e.name);
 	const rows = buildIntegrations(file);
 	assert.deepEqual([...names(rows.services), ...names(rows.worksIn)].sort(), [...expected].sort());
 	assert.ok(expected.length > 0);
 	// the opt-in error-report row is in; the paid entries are not
 	assert.ok(names(rows.services).includes('Hub error reports'));
-	for (const paid of ['Obsidian', 'qmd', 'LangGraph runtime', 'Telegram bot (Ops)', 'Paid Canary', 'Anthropic or OpenAI key (Graph)']) {
+	for (const paid of ['Obsidian', 'qmd', 'LangGraph runtime', 'Telegram bot (Ops)', 'Paid Canary', 'Graphify', 'Anthropic or OpenAI key (Graph)']) {
 		assert.ok(!names(rows.services).includes(paid), paid);
 	}
 });
@@ -162,7 +175,7 @@ test('with no override, the loader fetches the latest-release asset', async () =
 // ---- the comparison link switch --------------------------------------------
 
 test('the comparison link has the decided text and address', () => {
-	assert.deepEqual(COMPARE_LINK, { text: 'Compare every tier on agistra.ai', href: 'https://agistra.ai/pricing#compare' });
+	assert.deepEqual(COMPARE_LINK, { text: 'Compare every tier on agistra.ai', href: 'https://agistra.ai/pricing/#compare' });
 });
 
 test('the switch gives the link or null', () => {
@@ -201,7 +214,7 @@ test('built page shows exactly the free entries, the file text as is, and no pai
 		const html = page();
 		const section = sectionOf(html);
 		const file = load('integrations.json');
-		const free = file.entries.filter((e) => e.tiers.dev);
+		const free = file.entries.filter((e) => ['built-in', 'optional'].includes(e.tiers.dev));
 		const rowsOf = (list) => list.map((e) => [e.name, e.purpose, e.enable]);
 		const [services, worksIn] = tableRows(section);
 		assert.deepEqual(services, rowsOf(free.filter((e) => e.group === 'service' || (e.group === 'feature' && e.tiers.dev === 'optional'))));
@@ -210,12 +223,21 @@ test('built page shows exactly the free entries, the file text as is, and no pai
 		assert.match(section, /<h3[^>]*>Services<\/h3>/);
 		assert.match(section, /<h3[^>]*>Works in<\/h3>/);
 		assert.equal((section.match(/<th scope="col"/g) ?? []).length, 6);
+		// table semantics survive display:block on phones: explicit ARIA roles on every part
+		for (const t of section.match(/<table[\s\S]*?<\/table>/g)) {
+			assert.match(t, /<table[^>]*role="table"/);
+			assert.equal((t.match(/role="rowgroup"/g) ?? []).length, 2);
+			assert.equal((t.match(/<tr\b/g) ?? []).length, (t.match(/<tr[^>]*role="row"/g) ?? []).length);
+			assert.equal((t.match(/<th scope="col"[^>]*role="columnheader"/g) ?? []).length, 3);
+			assert.equal((t.match(/<th scope="row"[^>]*role="rowheader"/g) ?? []).length, (t.match(/<th scope="row"/g) ?? []).length);
+			assert.equal((t.match(/<td\b[^>]*role="cell"/g) ?? []).length, (t.match(/<td\b/g) ?? []).length);
+		}
 		// paid entries: nothing of them on the page
-		for (const text of ['PAID-ONLY-TEXT', 'PAID-ONLY-ENABLE', 'Paid Canary', 'Chat with the CAO agent from Telegram', 'Telegram bot (Ops)', 'Obsidian', 'LangGraph', 'semantic extraction']) {
+		for (const text of ['PAID-ONLY-TEXT', 'PAID-ONLY-ENABLE', 'Paid Canary', 'Chat with the CAO agent from Telegram', 'Telegram bot (Ops)', 'Obsidian', 'LangGraph', 'semantic extraction', 'Graphify', 'Graph add-on']) {
 			assert.ok(!html.includes(text), `page must not contain "${text}"`);
 		}
 		// the link, with its switch on
-		assert.match(section, /<a href="https:\/\/agistra\.ai\/pricing#compare"[^>]*>\s*Compare every tier on agistra\.ai\s*<\/a>/);
+		assert.match(section, /<a href="https:\/\/agistra\.ai\/pricing\/#compare"[^>]*>\s*Compare every tier on agistra\.ai\s*<\/a>/);
 		// the opt-in row is there with the file's words
 		assert.match(clean(section), /Hub error reports Sends hub tool errors to Agistra, never your code or files; 90-day trial on Free\./);
 	} finally {
