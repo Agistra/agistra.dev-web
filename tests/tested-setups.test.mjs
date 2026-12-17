@@ -223,7 +223,7 @@ function buildSite(env) {
 	const out = mkdtempSync(join(tmpdir(), 'tested-setups-'));
 	const run = spawnSync(process.execPath, ['node_modules/astro/astro.js', 'build', '--outDir', out], {
 		cwd: root,
-		env: { ...process.env, ...env },
+		env: { ...process.env, INTEGRATIONS_FILE: fixture('integrations.json'), ...env },
 		encoding: 'utf8',
 	});
 	return { out, run, page: () => readFileSync(join(out, 'tested-setups', 'index.html'), 'utf8') };
