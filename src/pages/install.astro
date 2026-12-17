@@ -1,8 +1,15 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import InstallPrompt from '../components/InstallPrompt';
+import CommandBlock from '../components/CommandBlock';
 import { SITE } from '../data/site';
 import { INSTALL_DOC_URL } from '../data/install-prompt.mjs';
+import { INSTALL_TOOLS, buildInstallTabs } from '../data/install-tools.mjs';
+import { loadTestedSetups } from '../data/tested-setups.mjs';
+
+// Same loader as /tested-setups/; a fetch error or bad data stops the build.
+const { rows } = await loadTestedSetups();
+const tabs = buildInstallTabs(INSTALL_TOOLS, rows);
 
 const base = import.meta.env.BASE_URL;
 
@@ -20,21 +27,80 @@ const steps = [
 <Layout
 	hidePaidLinks
 	title="Install with your AI — agistra.dev"
-	description="Paste one prompt into Claude Code and it installs the Agistra hub for you: it checks your tools, downloads and verifies the latest release, and unpacks it."
+	description="Paste one prompt into Claude Code or Codex and it installs the Agistra hub for you: it checks your tools, downloads and verifies the latest release, and unpacks it."
 >
 	<section class="container install">
 		<p class="eyebrow install__eyebrow">Free · No login</p>
 		<h1 class="install__heading">Install with your AI</h1>
 		<p class="install__intro">
-			Start Claude Code in an empty folder, paste this prompt, and answer its questions. The agent does the rest.
+			Pick your AI tool, start it in an empty folder, paste the prompt, and answer its questions. The agent does the rest.
 		</p>
 
-		<InstallPrompt client:load />
+		<script is:inline>document.documentElement.classList.add('install-js');</script>
+		<div class="install-tabs" data-install-tabs>
+			<div class="install-tabs__list" role="tablist" aria-label="AI tool" aria-orientation="horizontal" hidden>
+				{
+					tabs.map((tab, i) => (
+						<button
+							type="button"
+							role="tab"
+							id={`install-tab-${tab.id}`}
+							class="install-tabs__tab"
+							aria-selected={i === 0 ? 'true' : 'false'}
+							aria-controls={`install-panel-${tab.id}`}
+							tabindex={i === 0 ? 0 : -1}
+							data-tab-id={tab.id}
+						>
+							{tab.name}
+						</button>
+					))
+				}
+			</div>
+			{
+				tabs.map((tab, i) => (
+					<section
+						class={`install-panel${i === 0 ? ' is-selected' : ''}`}
+						id={`install-panel-${tab.id}`}
+						data-tab-id={tab.id}
+					>
+						<h2 class="install-panel__heading">{tab.name}</h2>
+						<p class="install-panel__tested">
+							{tab.tested ? (
+								<>
+									Tested: this tool is on the <a href={`${base}tested-setups/`}>setups we have tested</a>.
+								</>
+							) : (
+								<>
+									Not on the <a href={`${base}tested-setups/`}>setups we have tested</a> yet.
+								</>
+							)}
+						</p>
+						<ol class="install__list install-panel__steps">
+							{tab.steps.map((step) => (
+								<li>
+									{step.text}
+									{step.command && <CommandBlock client:load command={step.command} />}
+								</li>
+							))}
+							<li>Paste the install prompt below and answer its questions.</li>
+						</ol>
+						<InstallPrompt client:load />
+						{tab.notes.length > 0 && (
+							<ul class="install__list install-panel__notes">
+								{tab.notes.map((note) => (
+									<li>
+										{note.text}
+										{note.code && <CommandBlock client:load command={note.code} />}
+									</li>
+								))}
+							</ul>
+						)}
+					</section>
+				))
+			}
+		</div>
 
 		<p class="install__warn">Take the install prompt only from agistra.dev or github.com/Agistra/agistra.dev.</p>
-		<p class="install__note">
-			Claude Code first; Codex steps are not yet tested. See the <a href={`${base}tested-setups/`}>setups we have tested</a>.
-		</p>
 
 		<h2>What the agent will do</h2>
 		<ol class="install__list">
@@ -46,7 +112,7 @@ const steps = [
 
 		<h2>What you need</h2>
 		<ul class="install__list">
-			<li>Claude Code</li>
+			<li>Claude Code or Codex</li>
 			<li>Node.js 22 or newer</li>
 			<li>Git for Windows, on Windows</li>
 		</ul>
@@ -102,8 +168,114 @@ const steps = [
 			color: var(--color-nav);
 			text-underline-offset: 3px;
 		}
+
+		/* Tabs. Without JavaScript the tablist stays hidden and every panel shows in order. */
+		.install-tabs__list {
+			display: none;
+		}
+		:global(.install-js) .install-tabs.is-ready .install-tabs__list {
+			display: flex;
+			flex-wrap: wrap;
+			gap: var(--space-2);
+			margin-bottom: var(--space-4);
+		}
+		.install-tabs__tab {
+			min-height: 44px;
+			padding: var(--space-2) var(--space-4);
+			font: inherit;
+			font-size: var(--text-sm);
+			font-weight: 600;
+			color: var(--color-text-muted);
+			background: var(--color-surface);
+			border: 1px solid var(--color-border);
+			border-radius: var(--radius);
+			cursor: pointer;
+		}
+		.install-tabs__tab[aria-selected='true'] {
+			color: var(--color-heading);
+			background: var(--color-accent-dim);
+			border-color: var(--color-action);
+			box-shadow: inset 0 -3px 0 var(--color-action);
+		}
+		.install-tabs__tab:focus-visible {
+			box-shadow: var(--focus-ring);
+		}
+		.install-tabs__tab[aria-selected='true']:focus-visible {
+			box-shadow: inset 0 -3px 0 var(--color-action), var(--focus-ring);
+		}
+		/* Hidden until the script has chosen a tab, so the wrong panel never flashes. */
+		:global(.install-js) .install-tabs:not(.is-ready) .install-panel,
+		:global(.install-js) .install-tabs.is-ready .install-panel:not(.is-selected) {
+			display: none;
+		}
+		:global(.install-js) .install-tabs.is-ready .install-panel__heading {
+			display: none;
+		}
+		.install-panel + .install-panel {
+			margin-top: var(--space-8);
+		}
+		.install-panel__heading {
+			margin-top: 0;
+		}
+		.install-panel__tested {
+			color: var(--color-text-muted);
+			margin-bottom: var(--space-4);
+		}
+		.install-panel__steps li > :global(.install-prompt),
+		.install-panel__notes li > :global(.install-prompt) {
+			margin-top: var(--space-2);
+		}
+		.install-panel__steps {
+			margin-bottom: var(--space-4);
+		}
+		.install-panel__notes {
+			margin-top: var(--space-4);
+		}
 	</style>
 </Layout>
+
+<script>
+	import { tabIdFromHash, nextTabIndex } from '../data/install-tools.mjs';
+
+	const root = document.querySelector<HTMLElement>('[data-install-tabs]');
+	const tabs = root ? [...root.querySelectorAll<HTMLElement>('[role="tab"]')] : [];
+	const panels = root ? [...root.querySelectorAll<HTMLElement>('.install-panel')] : [];
+	const ids = tabs.map((tab) => tab.dataset.tabId as string);
+
+	function select(id: string, focus = false, remember = true) {
+		tabs.forEach((tab) => {
+			const on = tab.dataset.tabId === id;
+			tab.setAttribute('aria-selected', String(on));
+			tab.tabIndex = on ? 0 : -1;
+			if (on && focus) tab.focus();
+		});
+		panels.forEach((panel) => panel.classList.toggle('is-selected', panel.dataset.tabId === id));
+		if (remember) history.replaceState(null, '', `#${id}`);
+	}
+
+	if (root && tabs.length > 0) {
+		const list = root.querySelector<HTMLElement>('[role="tablist"]');
+		list?.removeAttribute('hidden');
+		panels.forEach((panel) => {
+			panel.setAttribute('role', 'tabpanel');
+			panel.setAttribute('aria-labelledby', `install-tab-${panel.dataset.tabId}`);
+			panel.tabIndex = 0;
+		});
+		tabs.forEach((tab, i) => {
+			tab.addEventListener('click', () => select(ids[i]));
+			tab.addEventListener('keydown', (event) => {
+				const next = nextTabIndex(event.key, i, tabs.length);
+				if (next === null) return;
+				event.preventDefault();
+				select(ids[next], true);
+			});
+		});
+		const apply = () => select(tabIdFromHash(location.hash, ids) ?? ids[0], false, false);
+		window.addEventListener('hashchange', apply);
+		apply();
+		root.classList.add('is-ready');
+	}
+</script>
 
 <style is:global>
 	.install-prompt {

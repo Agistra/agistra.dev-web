@@ -38,3 +38,48 @@ test('built page carries the exact trust line', () => {
 test('built page has no input fields', () => {
 	assert.equal(/<input|<textarea|<form/i.test(body), false);
 });
+
+// Tabs (task_17).
+import { INSTALL_TOOLS } from '../src/data/install-tools.mjs';
+
+const decoded = html.replace(/&#38;/g, '&');
+const panels = [...body.matchAll(/<section class="install-panel[^"]*" id="install-panel-([^"]+)"[^>]*>([\s\S]*?)<\/section>/g)];
+
+test('built page has one tab and one panel per tool, in data order', () => {
+	const tabIds = [...body.matchAll(/<button[^>]*role="tab"[^>]*id="install-tab-([^"]+)"/g)].map((m) => m[1]);
+	assert.deepEqual(tabIds, INSTALL_TOOLS.map((t) => t.id));
+	assert.deepEqual(panels.map((m) => m[1]), INSTALL_TOOLS.map((t) => t.id));
+});
+
+test('first tab is selected by default and the rest are out of the tab order', () => {
+	const tabs = [...body.matchAll(/<button[^>]*role="tab"[^>]*>/g)].map((m) => m[0]);
+	assert.match(tabs[0], /aria-selected="true"/);
+	assert.match(tabs[0], /tabindex="0"/);
+	for (const t of tabs.slice(1)) {
+		assert.match(t, /aria-selected="false"/);
+		assert.match(t, /tabindex="-1"/);
+	}
+	assert.match(body, /role="tablist"[^>]*\bhidden\b/);
+});
+
+test('no-JavaScript output shows every panel with its heading and the prompt', () => {
+	for (const [, id, inner] of panels) {
+		const tool = INSTALL_TOOLS.find((t) => t.id === id);
+		assert.ok(new RegExp(`<h2 class="install-panel__heading"[^>]*>${tool.name}</h2>`).test(inner), id);
+		assert.ok(inner.replace(/&#38;/g, '&').includes(`<code>${INSTALL_PROMPT}</code>`), id);
+		assert.equal(/\bhidden\b/.test(inner.split('<pre')[0]), false, id);
+	}
+	assert.equal(decoded.split(`<code>${INSTALL_PROMPT}</code>`).length - 1, INSTALL_TOOLS.length);
+});
+
+test('Codex panel has the network command and the old sentence is gone', () => {
+	const codex = panels.find((m) => m[1] === 'codex')[2];
+	assert.ok(codex.includes('codex --sandbox workspace-write --ask-for-approval on-request -c sandbox_workspace_write.network_access=true'));
+	assert.equal(/not yet tested/i.test(body), false);
+});
+
+test('every panel says whether its tool is tested and links the tested setups page', () => {
+	for (const [, id, inner] of panels) {
+		assert.match(inner, /<p class="install-panel__tested"[^>]*>[\s\S]*href="[^"]*tested-setups\/"/, id);
+	}
+});
