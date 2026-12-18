@@ -4,12 +4,15 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { INSTALL_PROMPT } from '../src/data/install-prompt.mjs';
 
+// Decode the entities Astro writes inside text (quotes, ampersands).
+const unescapeHtml = (t) =>
+	t.replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCharCode(parseInt(n, 16))).replace(/&#(\d+);/g, (_, n) => String.fromCharCode(Number(n))).replace(/&quot;/g, '"').replace(/&amp;/g, '&');
+
 const html = readFileSync(new URL('../dist/install/index.html', import.meta.url), 'utf8');
 const body = html.slice(html.indexOf('<body'));
 
 test('built page contains the exact prompt as selectable text', () => {
-	const decoded = html.replace(/&#38;/g, '&');
-	assert.ok(decoded.includes(`<code>${INSTALL_PROMPT}</code>`));
+	assert.ok(unescapeHtml(html).includes(`<code>${INSTALL_PROMPT}</code>`));
 });
 
 test('built page links only to allowed hosts', () => {
@@ -42,7 +45,7 @@ test('built page has no input fields', () => {
 // Tabs (task_17).
 import { INSTALL_TOOLS } from '../src/data/install-tools.mjs';
 
-const decoded = html.replace(/&#38;/g, '&');
+const decoded = unescapeHtml(html);
 const panels = [...body.matchAll(/<section class="install-panel[^"]*" id="install-panel-([^"]+)"[^>]*>([\s\S]*?)<\/section>/g)];
 
 test('built page has one tab and one panel per tool, in data order', () => {
@@ -66,7 +69,7 @@ test('no-JavaScript output shows every panel with its heading and the prompt', (
 	for (const [, id, inner] of panels) {
 		const tool = INSTALL_TOOLS.find((t) => t.id === id);
 		assert.ok(new RegExp(`<h2 class="install-panel__heading"[^>]*>${tool.name}</h2>`).test(inner), id);
-		assert.ok(inner.replace(/&#38;/g, '&').includes(`<code>${INSTALL_PROMPT}</code>`), id);
+		assert.ok(unescapeHtml(inner).includes(`<code>${INSTALL_PROMPT}</code>`), id);
 		assert.equal(/\bhidden\b/.test(inner.split('<pre')[0]), false, id);
 	}
 	assert.equal(decoded.split(`<code>${INSTALL_PROMPT}</code>`).length - 1, INSTALL_TOOLS.length);

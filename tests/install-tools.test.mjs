@@ -24,23 +24,19 @@ test('tab ids are unique and usable as an address fragment', () => {
 	for (const id of ids) assert.match(id, /^[a-z][a-z0-9-]*$/);
 });
 
-test('the Codex tab gives the network command for macOS and Linux only', () => {
+test('the Codex tab gives one network command for every system', () => {
 	const codex = INSTALL_TOOLS.find((t) => t.id === 'codex');
-	const withNet = codex.steps.find((s) => s.command === CODEX_COMMAND);
-	assert.ok(withNet);
-	assert.match(withNet.text, /macOS or Linux/);
-	assert.match(codex.notes[0].text, /macOS and Linux.*limited to the folder and still asks before risky commands, but those commands can use the network/);
+	const commands = codex.steps.filter((s) => s.command).map((s) => s.command);
+	assert.deepEqual(commands, [CODEX_COMMAND]);
+	assert.match(codex.notes[0].text, /still asks before risky commands, but those commands can use the network/);
+	assert.match(codex.notes[0].text, /macOS, Linux and Windows/);
 });
 
-test('the Codex tab does not claim the network setting works on Windows', () => {
+test('the Codex tab does not say the setting fails on Windows, and tells PowerShell users to write npm.cmd', () => {
 	const codex = INSTALL_TOOLS.find((t) => t.id === 'codex');
-	const win = codex.steps.find((s) => /Windows/.test(s.text));
-	assert.ok(win);
-	assert.equal(/network_access/.test(win.command), false);
-	const note = codex.notes.find((n) => /^On Windows/.test(n.text));
-	assert.ok(note);
-	assert.match(note.text, /run it yourself/);
-	assert.match(note.text, /could not reach GitHub in our test/);
+	const all = codex.notes.map((n) => n.text).join(' ') + codex.steps.map((s) => s.text).join(' ');
+	assert.equal(/could not reach GitHub/.test(all), false);
+	assert.match(all, /npm\.cmd instead of npm.*npm\.cmd run doctor/);
 });
 
 test('danger-full-access is offered for a test machine only, with its warning', () => {
@@ -48,6 +44,7 @@ test('danger-full-access is offered for a test machine only, with its warning', 
 	const danger = codex.notes.find((n) => n.code === 'codex --sandbox danger-full-access');
 	assert.ok(danger);
 	assert.match(danger.text, /test machine only/);
+	assert.match(danger.text, /Warning/);
 	assert.match(danger.text, /outside the folder/);
 });
 

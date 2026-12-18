@@ -211,6 +211,9 @@ const steps = [
 		:global(.install-js) .install-tabs.is-ready .install-panel__heading {
 			display: none;
 		}
+		.install-panel {
+			overflow-wrap: anywhere; /* long setting names must not push the page sideways at 360 px */
+		}
 		.install-panel + .install-panel {
 			margin-top: var(--space-8);
 		}

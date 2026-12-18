@@ -36,24 +36,20 @@ export const INSTALL_TOOLS = [
 		steps: [
 			{ text: 'Open a terminal in an empty folder.' },
 			{
-				text: 'Start Codex. On macOS or Linux, use this command:',
+				text: 'Start Codex with this command:',
 				command:
 					'codex --sandbox workspace-write --ask-for-approval on-request -c sandbox_workspace_write.network_access=true',
-			},
-			{
-				text: 'On Windows, use this command instead:',
-				command: 'codex --sandbox workspace-write --ask-for-approval on-request',
 			},
 		],
 		notes: [
 			{
-				text: 'On macOS and Linux, Codex stays limited to the folder and still asks before risky commands, but those commands can use the network.',
+				text: 'In workspace-write the network is off unless sandbox_workspace_write.network_access is true, and approving a command does not turn it on. With the setting, Codex stays limited to the folder and still asks before risky commands, but those commands can use the network. The same command works on macOS, Linux and Windows. Read each command before you approve it.',
 			},
 			{
-				text: 'On Windows, Codex’s commands could not reach GitHub in our test, even with the network setting. When Codex prints a download command, run it yourself in your own terminal, then tell Codex to carry on.',
+				text: 'On Windows, in PowerShell, write npm.cmd instead of npm, for example npm.cmd run doctor, because script running is often disabled.',
 			},
 			{
-				text: 'On a test machine only, you can start Codex with the command below instead. It removes the sandbox, so Codex can read, change or delete files outside the folder with your account’s permissions.',
+				text: 'On a test machine only, this command removes the sandbox restrictions, so the agent can use the network. Warning: it can also read, change or delete files outside the folder with your account’s permissions.',
 				code: 'codex --sandbox danger-full-access',
 			},
 		],
