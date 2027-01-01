@@ -1,0 +1,78 @@
+{
+  "schema": 1,
+  "version": "2.1.0",
+  "releasedAt": "2031-03-31T10:00:00+11:00",
+  "timeZone": "Australia/Sydney",
+  "commits": {
+    "total": 1111,
+    "months": {
+      "2031-01": 11,
+      "2031-02": 100,
+      "2031-03": 1000
+    }
+  },
+  "tickets": {
+    "closed": 77,
+    "finished": 70,
+    "dropped": 7,
+    "months": {
+      "2031-01": 7,
+      "2031-02": 30,
+      "2031-03": 40
+    }
+  },
+  "releases": [
+    {
+      "version": "2.1.0",
+      "date": "2031-03-31",
+      "lines": [
+        {
+          "tiers": "all",
+          "text": "Made-up line for every hub."
+        },
+        {
+          "tiers": "sub-ops",
+          "text": "Made-up line for paid hubs."
+        }
+      ]
+    },
+    {
+      "version": "2.0.1",
+      "date": "2031-03-01",
+      "lines": [
+        {
+          "tiers": "ops",
+          "text": "Made-up line for Ops only."
+        },
+        {
+          "tiers": "sub-ops-graph",
+          "text": "Made-up line for graph hubs."
+        }
+      ]
+    },
+    {
+      "version": "1.6.0",
+      "date": "2031-02-10",
+      "lines": [
+        {
+          "tiers": "free",
+          "text": "Made-up line for the free hub."
+        },
+        {
+          "tiers": "all",
+          "text": "A second made-up line."
+        }
+      ]
+    },
+    {
+      "version": "1.5.9",
+      "date": "2031-01-01",
+      "lines": [
+        {
+          "tiers": "all",
+          "text": "Made-up first line."
+        }
+      ]
+    }
+  ]
+}

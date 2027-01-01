@@ -223,7 +223,8 @@ function buildSite(env) {
 	const out = mkdtempSync(join(tmpdir(), 'tested-setups-'));
 	const run = spawnSync(process.execPath, ['node_modules/astro/astro.js', 'build', '--outDir', out], {
 		cwd: root,
-		env: { ...process.env, ...env },
+		// The other pages are not under test here: keep /progress/ off, so no build asks GitHub for it.
+		env: { ...process.env, PROGRESS_FILE: fixture('progress.json'), PROGRESS_LIVE: 'false', ...env },
 		encoding: 'utf8',
 	});
 	return { out, run, page: () => readFileSync(join(out, 'tested-setups', 'index.html'), 'utf8') };
