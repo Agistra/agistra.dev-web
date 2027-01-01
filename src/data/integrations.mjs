@@ -36,8 +36,11 @@ export const GROUPS = ['service', 'works-in', 'feature'];
  */
 export const FEATURE_MARKS_SHOWN = ['optional'];
 
-/** Comparison link. Set COMPARE_LINK_LIVE to false to hold it; the section then has no link. */
-export const COMPARE_LINK_LIVE = true;
+/**
+ * Comparison link. Held: agistra.ai does not have its tier comparison table live yet.
+ * Set COMPARE_LINK_LIVE to true once it is; until then the section has no link to it.
+ */
+export const COMPARE_LINK_LIVE = false;
 export const COMPARE_LINK = {
 	text: 'Compare every tier on agistra.ai',
 	href: 'https://agistra.ai/pricing/#compare',

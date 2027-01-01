@@ -215,7 +215,7 @@ const tableRows = (html) =>
 	);
 
 test('built page shows exactly the free entries, the file text as is, and no paid entry', () => {
-	const { out, run, page } = buildSite({ INTEGRATIONS_FILE: fixture('integrations.json') });
+	const { out, run, page } = buildSite({ INTEGRATIONS_FILE: fixture('integrations.json'), INTEGRATIONS_COMPARE_LINK: 'on' });
 	try {
 		assert.equal(run.status, 0, run.stdout + run.stderr);
 		const html = page();
@@ -226,9 +226,12 @@ test('built page shows exactly the free entries, the file text as is, and no pai
 		const [services, worksIn] = tableRows(section);
 		assert.deepEqual(services, rowsOf(free.filter((e) => e.group === 'service' || (e.group === 'feature' && e.tiers.dev === 'optional'))));
 		assert.deepEqual(worksIn, rowsOf(free.filter((e) => e.group === 'works-in')));
-		assert.match(section, /<h2[^>]*>Integrations<\/h2>/);
+		assert.match(section, /<p class="eyebrow[^>]*>Integrations<\/p>/);
+		assert.match(section, /<h2[^>]*>What the free hub connects to<\/h2>/);
+		assert.ok(clean(section).includes('Each service below is off until you set it up. Your tasks and memory stay as files in your hub.'));
+		assert.ok(clean(section).includes('Sub, Ops and the Graph add-on connect to more. Compare every tier on agistra.ai'));
 		assert.match(section, /<h3[^>]*>Services<\/h3>/);
-		assert.match(section, /<h3[^>]*>Works in<\/h3>/);
+		assert.match(section, /<h3[^>]*>Runs in<\/h3>/);
 		assert.equal((section.match(/<th scope="col"/g) ?? []).length, 6);
 		// table semantics survive display:block on phones: explicit ARIA roles on every part
 		for (const t of section.match(/<table[\s\S]*?<\/table>/g)) {
@@ -239,9 +242,10 @@ test('built page shows exactly the free entries, the file text as is, and no pai
 			assert.equal((t.match(/<th scope="row"[^>]*role="rowheader"/g) ?? []).length, (t.match(/<th scope="row"/g) ?? []).length);
 			assert.equal((t.match(/<td\b[^>]*role="cell"/g) ?? []).length, (t.match(/<td\b/g) ?? []).length);
 		}
-		// paid entries: nothing of them on the page
+		// paid entries: nothing of them on the page, apart from the one line that names the tiers
+		const rest = html.replace('Sub, Ops and the Graph add-on connect to more.', '');
 		for (const text of ['PAID-ONLY-TEXT', 'PAID-ONLY-ENABLE', 'Paid Canary', 'Chat with the CAO agent from Telegram', 'Telegram bot (Ops)', 'Obsidian', 'LangGraph', 'semantic extraction', 'Graphify', 'Graph add-on']) {
-			assert.ok(!html.includes(text), `page must not contain "${text}"`);
+			assert.ok(!rest.includes(text), `page must not contain "${text}"`);
 		}
 		// the link, with its switch on
 		assert.match(section, /<a href="https:\/\/agistra\.ai\/pricing\/#compare"[^>]*>\s*Compare every tier on agistra\.ai\s*<\/a>/);
@@ -293,6 +297,7 @@ test('with the link switch off the section has no comparison link', () => {
 	try {
 		assert.equal(run.status, 0, run.stdout + run.stderr);
 		const section = sectionOf(page());
+		assert.ok(clean(section).includes('Sub, Ops and the Graph add-on connect to more.'));
 		assert.ok(!section.includes('Compare every tier'));
 		assert.ok(!section.includes('agistra.ai/pricing'));
 		assert.match(section, /<table/); // the tables are still there
