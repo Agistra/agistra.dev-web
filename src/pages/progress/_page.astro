@@ -1,0 +1,447 @@
+---
+// /progress/. The leading underscore keeps this file out of Astro's own routing:
+// astro.config.mjs adds the route only when SITE.progressLive is on, so a build with
+// it off holds nothing of this page. Data and rules: src/data/progress.mjs.
+import Layout from '../../layouts/Layout.astro';
+import { SITE } from '../../data/site';
+import { MILESTONES } from '../../data/milestones.mjs';
+import { buildView, dateIn, loadProgress, loadRepoCounts, longDate } from '../../data/progress.mjs';
+
+// Fails the build when no release has a valid file.
+const data = await loadProgress();
+const view = buildView(data);
+const repo = await loadRepoCounts();
+const buildDate = dateIn(data.timeZone);
+const count = (n: number) => n.toLocaleString('en-US');
+const charts = [
+	{ title: 'Commits each month', total: view.commits.total, data: view.commits, tone: 'a' },
+	{ title: 'Tickets closed each month', total: view.tickets.closed, data: view.tickets, tone: 't' },
+];
+const releasesUrl = `${SITE.github}/releases`;
+// The year is left out for dates in the year counted up to.
+const shortYear = (date: string) =>
+	date.slice(0, 4) === view.countedTo.slice(0, 4) ? longDate(date).slice(0, -5) : longDate(date);
+---
+
+<Layout
+	title="Progress — agistra.dev"
+	description="What we shipped, how often, and what it gave you. Every figure says where it was counted."
+>
+	<div class="container progress">
+		<h1>Progress</h1>
+		<p class="muted">What we shipped, how often, and what it gave you. Every figure says where it was counted.</p>
+		<p class="upd" data-progress-version={view.version}>
+			Updated with each release. Counted up to version {view.version}, <time datetime={view.countedTo}>{view.countedToText}</time>.
+		</p>
+
+		<section class="lead">
+			<p class="big">{view.releaseCount} releases</p>
+			<p class="muted sub">
+				since {view.firstRelease}.{view.every && ` That is one about every ${view.every === 1 ? 'day' : `${view.every} days`}.`}
+			</p>
+			<div class="strip" role="img" aria-label={view.strip.label}>
+				<div class="line">
+					{view.strip.dots.map((dot) => <i class:list={[{ big: dot.big }]} style={`left:${dot.left}`} title={dot.title} />)}
+				</div>
+				<div class="ticks">
+					{view.strip.ticks.map((tick) => (
+						<span style={`left:${tick.left};width:${tick.width}`}>{tick.label}<b>{tick.count}</b></span>
+					))}
+				</div>
+			</div>
+			<p class="key"><i class="big" /> new version <i /> fixes and small changes</p>
+		</section>
+
+		{charts.map((chart) => (
+			<section>
+				<h2>{chart.title}</h2>
+				<p class="muted total"><strong>{count(chart.total)}</strong>{chart.data.since && ` since ${chart.data.since}`}</p>
+				<p class="source">Our own count, from a private repository</p>
+				<div class={`cols ${chart.tone}`} role="list">
+					{chart.data.columns.map((col) => (
+						<div class="col" role="listitem" title={col.title}>
+							<b>{col.count}</b>
+							<i style={`height:${col.height}px`} />
+							<span>{col.label}</span>
+						</div>
+					))}
+				</div>
+			</section>
+		))}
+
+		<section class="gh">
+			<div>
+				<h2>The free hub on GitHub</h2>
+				<p class="muted">Open source, Apache-2.0</p>
+			</div>
+			{repo && (
+				<dl>
+					<div><dt>Stars</dt><dd>{count(repo.stars)}</dd></div>
+					<div><dt>Forks</dt><dd>{count(repo.forks)}</dd></div>
+				</dl>
+			)}
+			<a class="btn btn--secondary" href={SITE.github}>View the source ↗</a>
+			{repo && <p class="upd">As of <time datetime={buildDate}>{longDate(buildDate)}</time>, updated daily</p>}
+		</section>
+
+		<section>
+			<h2>Milestones</h2>
+			<ol class="ms">
+				{MILESTONES.map((m) => (
+					<li>
+						<time datetime={m.date}>{shortYear(m.date)}</time>
+						<p>{m.text}</p>
+					</li>
+				))}
+			</ol>
+		</section>
+
+		<section>
+			<h2>Every release</h2>
+			<p class="muted">What each one changed for the free hub.</p>
+			<div class="log">
+				<div class="bar">
+					<i style="background:var(--role-architect)" />
+					<i style="background:var(--role-builder)" />
+					<i style="background:var(--role-tester)" />
+					<span>releases</span>
+				</div>
+				<div class="in">
+					{view.groups.map((group) => (
+						<>
+							<h3>{group.title} <span>{group.releases.length} {group.releases.length === 1 ? 'release' : 'releases'}</span></h3>
+							<ol>
+								{group.releases.map((r) => (
+									<li>
+										<span class="v">{r.url ? <a href={r.url}>{r.version}</a> : r.version}</span>
+										<time datetime={r.date}>{r.shortDate}</time>
+										<p>{r.text || <em>No change for the free hub.</em>}</p>
+									</li>
+								))}
+							</ol>
+						</>
+					))}
+				</div>
+			</div>
+		</section>
+
+		<section class="src">
+			<h2>Where the figures come from</h2>
+			<p>
+				<strong>You can check:</strong> stars, forks and every release from 1.6.0, on <a href={releasesUrl}>GitHub</a>. Each of
+				those is a download. Earlier versions are in the public commit history, and some of them went out with the version
+				after.
+			</p>
+			<p>
+				<strong>You have to take our word for:</strong> commits and tickets. We build Agistra in a private repository and publish
+				the free hub from it. We count commits on the main development branch, without merge commits. Of the {count(view.tickets.closed)}
+				closed tickets, {count(view.tickets.finished)} were finished and {count(view.tickets.dropped)} were dropped.
+			</p>
+		</section>
+	</div>
+
+	<style>
+		.progress {
+			max-width: var(--content-width);
+			padding-block: var(--space-16) 0;
+		}
+		h1 {
+			font-size: var(--text-4xl);
+			margin-bottom: var(--space-3);
+		}
+		h2 {
+			font-size: var(--text-2xl);
+			margin-bottom: var(--space-2);
+		}
+		section {
+			margin-top: var(--space-12);
+		}
+		.muted {
+			color: var(--color-text-muted);
+		}
+		.upd,
+		.source {
+			font-family: var(--font-mono);
+			font-size: 0.8125rem;
+			color: var(--color-text-muted);
+		}
+		.progress > .upd {
+			margin-top: var(--space-3);
+		}
+		.total strong {
+			color: var(--color-heading);
+			font-family: var(--font-mono);
+		}
+		.lead {
+			margin-top: var(--space-8);
+		}
+		.lead .big {
+			font-family: var(--font-display);
+			font-weight: 600;
+			font-size: clamp(3rem, 13vw, 4.75rem);
+			line-height: 1;
+			letter-spacing: -0.015em;
+			color: var(--color-heading);
+		}
+		.lead .sub {
+			margin-top: var(--space-2);
+			font-size: var(--text-lg);
+		}
+		.strip {
+			margin-top: var(--space-8);
+		}
+		.line {
+			position: relative;
+			height: 28px;
+			border-bottom: 2px solid var(--color-border);
+		}
+		.line i {
+			position: absolute;
+			bottom: -5px;
+			width: 8px;
+			height: 8px;
+			margin-left: -4px;
+			border-radius: 50%;
+			background: var(--role-builder);
+			box-shadow: 0 0 0 2px var(--color-bg);
+		}
+		.line i.big {
+			width: 14px;
+			height: 14px;
+			margin-left: -7px;
+			bottom: -8px;
+		}
+		.ticks {
+			position: relative;
+			height: 3.25rem;
+			margin-top: var(--space-4);
+		}
+		.ticks span {
+			position: absolute;
+			text-align: center;
+			font-family: var(--font-mono);
+			font-size: var(--text-sm);
+			color: var(--color-text-muted);
+		}
+		.ticks b {
+			display: block;
+			color: var(--color-heading);
+			font-weight: 600;
+			font-size: var(--text-base);
+		}
+		.key {
+			font-size: var(--text-sm);
+			color: var(--color-text-muted);
+			margin-top: var(--space-3);
+		}
+		.key i {
+			display: inline-block;
+			width: 8px;
+			height: 8px;
+			border-radius: 50%;
+			background: var(--role-builder);
+			margin: 0 0.25rem 0 0.75rem;
+		}
+		.key i.big {
+			width: 14px;
+			height: 14px;
+			margin-left: 0;
+			vertical-align: -2px;
+		}
+		/* Wraps into a second row once the months no longer fit, so nothing scrolls sideways. */
+		.cols {
+			display: grid;
+			grid-template-columns: repeat(auto-fit, minmax(2.4rem, 1fr));
+			row-gap: var(--space-6);
+			margin-top: var(--space-6);
+		}
+		.cols.a {
+			--c: var(--role-architect);
+		}
+		.cols.t {
+			--c: var(--role-tester);
+		}
+		.col {
+			display: flex;
+			flex-direction: column;
+			justify-content: flex-end;
+			text-align: center;
+			font-family: var(--font-mono);
+			font-size: var(--text-sm);
+		}
+		.col b {
+			font-weight: 500;
+			color: var(--color-heading);
+		}
+		.col i {
+			display: block;
+			width: 72%;
+			max-width: 44px;
+			margin: 0.25rem auto 0;
+			background: var(--c);
+			border-radius: 4px 4px 0 0;
+		}
+		.col span {
+			border-top: 1px solid var(--color-border);
+			padding-top: 0.35rem;
+			color: var(--color-text-muted);
+			font-size: 0.8125rem;
+		}
+		.gh {
+			display: flex;
+			flex-wrap: wrap;
+			align-items: center;
+			gap: var(--space-4) var(--space-8);
+			padding: var(--space-6);
+			border: 1px solid var(--color-border);
+			border-top: 3px solid var(--role-router);
+			border-radius: var(--radius);
+			background: var(--color-surface);
+		}
+		.gh h2 {
+			font-size: var(--text-xl);
+			margin: 0;
+		}
+		.gh dl {
+			display: flex;
+			gap: var(--space-8);
+			margin-left: auto;
+		}
+		.gh dt {
+			color: var(--color-text-muted);
+			font-size: var(--text-sm);
+		}
+		.gh dd {
+			font-family: var(--font-mono);
+			font-weight: 600;
+			font-size: var(--text-3xl);
+			color: var(--color-heading);
+			line-height: 1.1;
+		}
+		.gh .upd {
+			width: 100%;
+		}
+		.ms {
+			list-style: none;
+			margin-top: var(--space-4);
+			border-left: 2px solid var(--role-architect);
+		}
+		.ms li {
+			position: relative;
+			padding: 0 0 var(--space-4) var(--space-6);
+		}
+		.ms li:last-child {
+			padding-bottom: 0;
+		}
+		.ms li::before {
+			content: '';
+			position: absolute;
+			left: -6px;
+			top: 0.45rem;
+			width: 10px;
+			height: 10px;
+			border-radius: 50%;
+			background: var(--role-architect);
+			box-shadow: 0 0 0 3px var(--color-bg);
+		}
+		.ms time,
+		.log time {
+			font-family: var(--font-mono);
+			font-size: var(--text-sm);
+			color: var(--color-text-muted);
+		}
+		.log {
+			margin-top: var(--space-4);
+			border: 1px solid var(--color-border);
+			border-radius: var(--radius-lg);
+			background: var(--color-surface);
+			overflow: hidden;
+		}
+		.log .bar {
+			display: flex;
+			align-items: center;
+			gap: var(--space-2);
+			padding: var(--space-3) var(--space-4);
+			background: var(--color-surface-raised);
+			border-bottom: 1px solid var(--color-border);
+			font-family: var(--font-mono);
+			font-size: var(--text-xs);
+			color: var(--color-text-muted);
+		}
+		.log .bar i {
+			width: 9px;
+			height: 9px;
+			border-radius: 50%;
+			opacity: 0.85;
+		}
+		.log .bar span {
+			margin-left: var(--space-2);
+		}
+		.log .in {
+			padding: var(--space-4);
+		}
+		.log h3 {
+			font-size: var(--text-lg);
+			margin: var(--space-6) 0 var(--space-2);
+		}
+		.log h3:first-child {
+			margin-top: 0;
+		}
+		.log h3 span {
+			font-family: var(--font-mono);
+			font-weight: 400;
+			font-size: 0.8125rem;
+			color: var(--color-text-muted);
+			margin-left: var(--space-2);
+		}
+		.log ol {
+			list-style: none;
+		}
+		.log li {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 0 var(--space-3);
+			align-items: baseline;
+			padding-block: var(--space-3);
+			border-top: 1px solid var(--color-border);
+		}
+		.log .v {
+			font-family: var(--font-mono);
+			font-weight: 600;
+			color: var(--role-builder);
+			width: 3.6rem;
+		}
+		.log .v a {
+			text-decoration-color: var(--color-border);
+			text-underline-offset: 3px;
+		}
+		.log time {
+			width: 3.6rem;
+		}
+		.log li p {
+			flex: 1 1 20rem;
+			min-width: 0;
+			overflow-wrap: anywhere;
+		}
+		.log em {
+			font-style: normal;
+			color: var(--color-text-muted);
+		}
+		.src p {
+			margin-top: var(--space-3);
+			color: var(--color-text-muted);
+		}
+		.src strong {
+			color: var(--color-text);
+		}
+		.src a {
+			color: var(--color-structure);
+		}
+		@media (max-width: 600px) {
+			.gh dl {
+				margin-left: 0;
+				width: 100%;
+			}
+		}
+	</style>
+</Layout>

@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import { SITE } from '../data/site';
+import { isProgressLive } from '../data/progress.mjs';
 import NavToggle from '../components/NavToggle';
 import Footer from '../components/Footer.astro';
 import ThemeToggle from '../components/ThemeToggle.astro';
@@ -45,6 +46,7 @@ const navLinks = [
 	{ href: `${base}docs/`, label: 'Docs' },
 	...(hidePaidLinks ? [] : [{ href: 'https://agistra.ai/pricing/#compare', label: 'Get Graph', external: true }]),
 	{ href: `${base}blog/`, label: 'Blog' },
+	...(isProgressLive(SITE.progressLive) ? [{ href: `${base}progress/`, label: 'Progress' }] : []),
 	{ href: SITE.github, label: 'GitHub', external: true },
 ];
 
@@ -228,7 +230,7 @@ const isHome = Astro.url.pathname === base;
 				color: var(--color-nav);
 			}
 
-			@media (max-width: 640px) {
+			@media (max-width: 760px) {
 				:global(.nav__toggle) {
 					display: flex;
 				}
@@ -255,7 +257,7 @@ const isHome = Astro.url.pathname === base;
 				}
 
 				:global(.nav__links.is-open) {
-					max-height: 200px;
+					max-height: 24rem;
 					opacity: 1;
 					pointer-events: auto;
 				}

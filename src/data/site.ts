@@ -5,6 +5,8 @@ export const SITE = {
 		'A free, open-source multi-agent hub for Claude Code, Cursor, GitHub Copilot, and Codex. Architect, Builder, Tester, and Router run your ticket lifecycle so context survives between sessions.',
 	url: 'https://agistra.github.io/agistra.dev-web/',
 	github: 'https://github.com/Agistra/agistra.dev',
+	// The /progress/ page: off means no page, no menu link, no sitemap entry and no fetch.
+	progressLive: false as boolean,
 	installCommand: [
 		'git clone https://github.com/Agistra/agistra.dev.git my-hub',
 		'cd my-hub',
