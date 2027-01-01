@@ -190,7 +190,14 @@ function buildSite(env) {
 	const out = mkdtempSync(join(tmpdir(), 'integrations-'));
 	const run = spawnSync(process.execPath, ['node_modules/astro/astro.js', 'build', '--outDir', out], {
 		cwd: root,
-		env: { ...process.env, TESTED_SETUPS_FILE: fixture('tested-setups.json'), ...env },
+		// /progress/ is not under test here: keep it off, so no build asks GitHub for it.
+		env: {
+			...process.env,
+			TESTED_SETUPS_FILE: fixture('tested-setups.json'),
+			PROGRESS_FILE: fixture('progress.json'),
+			PROGRESS_LIVE: 'false',
+			...env,
+		},
 		encoding: 'utf8',
 	});
 	return { out, run, page: () => readFileSync(join(out, 'index.html'), 'utf8') };
@@ -238,6 +245,9 @@ test('built page shows exactly the free entries, the file text as is, and no pai
 		}
 		// the link, with its switch on
 		assert.match(section, /<a href="https:\/\/agistra\.ai\/pricing\/#compare"[^>]*>\s*Compare every tier on agistra\.ai\s*<\/a>/);
+		// the tools are "tested", never "supported": the section links to what we have tested (#30)
+		assert.match(section, /<a href="\/tested-setups\/"[^>]*>\s*setups we have tested\s*<\/a>/);
+		assert.doesNotMatch(clean(section), /support/i);
 		// the opt-in row is there with the file's words
 		assert.match(clean(section), /Hub error reports Sends hub tool errors to Agistra, never your code or files; 90-day trial on Free\./);
 	} finally {
@@ -269,8 +279,8 @@ test('changing an entry and rebuilding changes the page with no code edit; hosti
 		assert.ok(after.includes('Cursor Renamed'));
 		assert.ok(!after.includes('Codex'));
 		assert.ok(!/href="javascript:/i.test(b.page()));
-		// every link in the section is http(s)
-		for (const m of after.matchAll(/href="([^"]*)"/g)) assert.match(m[1], /^https?:\/\//, m[1]);
+		// every link in the section is http(s), or our own tested setups page
+		for (const m of after.matchAll(/href="([^"]*)"/g)) assert.match(m[1], /^(https?:\/\/|\/tested-setups\/$)/, m[1]);
 	} finally {
 		rmSync(a.out, { recursive: true, force: true });
 		rmSync(b.out, { recursive: true, force: true });

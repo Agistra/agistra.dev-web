@@ -10,8 +10,6 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: "pages"
@@ -20,6 +18,10 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      # actions/configure-pages only reads the Pages site.
+      pages: read
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -40,6 +42,8 @@ jobs:
         run: npm run build
         env:
           PUBLIC_GOATCOUNTER_CODE: agistra-dev
+          # Used by /progress/ to read the public releases, stars and forks.
+          GITHUB_TOKEN: ${{ github.token }}
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
@@ -52,6 +56,9 @@ jobs:
   deploy:
     needs: build
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -59,3 +66,23 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+
+  # The site is already published when this runs. It fails when the live
+  # /progress/ page does not show the latest release.
+  check:
+    needs: deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Check the live Progress page
+        run: node scripts/check-progress.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
