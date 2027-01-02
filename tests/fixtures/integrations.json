@@ -1,0 +1,285 @@
+{
+	"entries": [
+		{
+			"id": "github",
+			"name": "GitHub",
+			"group": "service",
+			"purpose": "Links tasks to GitHub issues; agents open PRs with `gh`.",
+			"tiers": {
+				"dev": "optional",
+				"dev:graph": "optional",
+				"dev:sub": "optional",
+				"dev:sub:graph": "optional",
+				"ops": "optional",
+				"ops:graph": "optional"
+			},
+			"enable": "Answer yes to the GitHub workflows question in `npm run setup`, install `gh` and run `gh auth login`.",
+			"docs": "https://cli.github.com/manual/",
+			"futureField": {
+				"a": 1
+			}
+		},
+		{
+			"id": "telegram-relay",
+			"name": "Telegram relay",
+			"group": "service",
+			"purpose": "Relays messages between your agents and a Telegram group.",
+			"tiers": {
+				"dev": "optional",
+				"dev:graph": "optional",
+				"dev:sub": "optional",
+				"dev:sub:graph": "optional",
+				"ops": "optional",
+				"ops:graph": "optional"
+			},
+			"enable": "Answer yes to the remote team and Telegram questions in `npm run setup`, then run `npm run relay`.",
+			"docs": "docs/relay-setup.md"
+		},
+		{
+			"id": "obsidian",
+			"name": "Obsidian",
+			"group": "service",
+			"purpose": "Keeps memory, tasks and docs as notes you can read and edit in a vault.",
+			"tiers": {
+				"dev:sub": "built-in",
+				"dev:sub:graph": "built-in",
+				"ops": "built-in",
+				"ops:graph": "built-in"
+			},
+			"enable": "Included. `npm run setup` installs the Obsidian MCP server and sets up the vault in `vault/`.",
+			"docs": "docs/obsidian-setup-for-dev-sub.md"
+		},
+		{
+			"id": "qmd",
+			"name": "qmd",
+			"group": "service",
+			"purpose": "Searches your vault and docs locally.",
+			"tiers": {
+				"dev:sub": "built-in",
+				"dev:sub:graph": "built-in",
+				"ops": "built-in",
+				"ops:graph": "built-in"
+			},
+			"enable": "Included. `npm run setup` installs it and it starts with your Claude Code session.",
+			"docs": "https://www.npmjs.com/package/@tobilu/qmd"
+		},
+		{
+			"id": "graphify",
+			"name": "Graphify",
+			"group": "service",
+			"purpose": "Builds a navigable graph of your codebase for the agents.",
+			"tiers": {
+				"dev": "add-on",
+				"dev:graph": "add-on",
+				"dev:sub": "add-on",
+				"dev:sub:graph": "add-on",
+				"ops": "add-on",
+				"ops:graph": "add-on"
+			},
+			"enable": "Buy the Graph add-on, run `npm run setup`, then `npm run graph:generate <project>`.",
+			"docs": "https://github.com/Graphify-Labs/graphify"
+		},
+		{
+			"id": "graphify-semantic-key",
+			"name": "Anthropic or OpenAI key (Graph)",
+			"group": "service",
+			"purpose": "Adds semantic extraction to the graph, using your own key.",
+			"tiers": {
+				"dev:graph": "optional",
+				"dev:sub:graph": "optional"
+			},
+			"enable": "Say yes to semantic extraction in `npm run setup`; the key goes in `.env`.",
+			"docs": "INSTALL.md"
+		},
+		{
+			"id": "langgraph",
+			"name": "LangGraph runtime",
+			"group": "service",
+			"purpose": "Runs the CAO agent with saved, resumable state.",
+			"tiers": {
+				"ops": "built-in",
+				"ops:graph": "built-in"
+			},
+			"enable": "Included. `npm run setup` installs it; see `runtime/langgraph/README.md`.",
+			"docs": "docs/langgraph-runtime-lifecycle.md"
+		},
+		{
+			"id": "ops-telegram-bot",
+			"name": "Telegram bot (Ops)",
+			"group": "service",
+			"purpose": "Chat with the CAO agent from Telegram, by text or voice.",
+			"tiers": {
+				"ops": "optional",
+				"ops:graph": "optional"
+			},
+			"enable": "Set `TELEGRAM_BOT_TOKEN` and `TELEGRAM_ALLOWED_USER_IDS` in `runtime/langgraph/.env`, then run `npm run telegram` there.",
+			"docs": "runtime/langgraph/README.md"
+		},
+		{
+			"id": "claude-code",
+			"name": "Claude Code",
+			"group": "works-in",
+			"purpose": "Agents and skills load from `.claude/`.",
+			"tiers": {
+				"dev": "built-in",
+				"dev:graph": "built-in",
+				"dev:sub": "built-in",
+				"dev:sub:graph": "built-in",
+				"ops": "built-in",
+				"ops:graph": "built-in"
+			},
+			"enable": "Included. Open the hub folder in Claude Code.",
+			"docs": "https://docs.claude.com/en/docs/claude-code"
+		},
+		{
+			"id": "cursor",
+			"name": "Cursor",
+			"group": "works-in",
+			"purpose": "Agents and rules load from `.cursor/`.",
+			"tiers": {
+				"dev": "built-in",
+				"dev:graph": "built-in",
+				"dev:sub": "built-in",
+				"dev:sub:graph": "built-in",
+				"ops": "built-in",
+				"ops:graph": "built-in"
+			},
+			"enable": "Included. Open the hub folder in Cursor.",
+			"docs": "https://cursor.com"
+		},
+		{
+			"id": "github-copilot",
+			"name": "GitHub Copilot",
+			"group": "works-in",
+			"purpose": "Agents load from `.github/agents/`.",
+			"tiers": {
+				"dev": "built-in",
+				"dev:graph": "built-in",
+				"dev:sub": "built-in",
+				"dev:sub:graph": "built-in",
+				"ops": "built-in",
+				"ops:graph": "built-in"
+			},
+			"enable": "Included. Open the hub folder in VS Code with GitHub Copilot.",
+			"docs": "https://github.com/features/copilot"
+		},
+		{
+			"id": "codex",
+			"name": "Codex",
+			"group": "works-in",
+			"purpose": "Agents load from `.codex/`.",
+			"tiers": {
+				"dev": "built-in",
+				"dev:graph": "built-in",
+				"dev:sub": "built-in",
+				"dev:sub:graph": "built-in",
+				"ops": "built-in",
+				"ops:graph": "built-in"
+			},
+			"enable": "Included. Open the hub folder in Codex.",
+			"docs": "https://github.com/openai/codex"
+		},
+		{
+			"id": "agents",
+			"name": "Agents",
+			"group": "feature",
+			"purpose": "Architect, Builder, Tester and Router work as a team.",
+			"tiers": {
+				"dev": "built-in",
+				"dev:graph": "built-in"
+			},
+			"enable": "Included. Run `npm run setup`.",
+			"docs": "docs/ARCHITECT.md"
+		},
+		{
+			"id": "agents-paid",
+			"name": "Agents",
+			"group": "feature",
+			"purpose": "Architect, Builder, Tester, Router and CAO work as a team.",
+			"tiers": {
+				"dev:sub": "built-in",
+				"dev:sub:graph": "built-in",
+				"ops": "built-in",
+				"ops:graph": "built-in"
+			},
+			"enable": "Included. Run `npm run setup`.",
+			"docs": "docs/ARCHITECT.md"
+		},
+		{
+			"id": "memory",
+			"name": "Memory",
+			"group": "feature",
+			"purpose": "Agent memory and tasks that persist across sessions: files in your repo on Free, a vault on Sub and Ops.",
+			"tiers": {
+				"dev": "built-in",
+				"dev:graph": "built-in",
+				"dev:sub": "built-in",
+				"dev:sub:graph": "built-in",
+				"ops": "built-in",
+				"ops:graph": "built-in"
+			},
+			"enable": "Included. Run `npm run setup`.",
+			"docs": "INSTALL.md"
+		},
+		{
+			"id": "search",
+			"name": "Search",
+			"group": "feature",
+			"purpose": "Local search across your vault and docs.",
+			"tiers": {
+				"dev:sub": "built-in",
+				"dev:sub:graph": "built-in",
+				"ops": "built-in",
+				"ops:graph": "built-in"
+			},
+			"enable": "Included. `npm run setup` installs qmd.",
+			"docs": "https://www.npmjs.com/package/@tobilu/qmd"
+		},
+		{
+			"id": "codebase-graph",
+			"name": "Codebase graph",
+			"group": "feature",
+			"purpose": "A navigable graph of your codebase for the agents.",
+			"tiers": {
+				"dev": "add-on",
+				"dev:graph": "add-on",
+				"dev:sub": "add-on",
+				"dev:sub:graph": "add-on",
+				"ops": "add-on",
+				"ops:graph": "add-on"
+			},
+			"enable": "Buy the Graph add-on, run `npm run setup`, then `npm run graph:generate <project>`.",
+			"docs": "https://github.com/Graphify-Labs/graphify"
+		},
+		{
+			"id": "hub-error-reports",
+			"name": "Hub error reports",
+			"group": "feature",
+			"buildFlag": "error-reports",
+			"purpose": "Sends hub tool errors to Agistra, never your code or files; 90-day trial on Free.",
+			"tiers": {
+				"dev": "optional",
+				"dev:graph": "optional",
+				"dev:sub": "optional",
+				"dev:sub:graph": "optional",
+				"ops": "optional",
+				"ops:graph": "optional"
+			},
+			"enable": "`npm run setup` asks once; off unless you say yes.",
+			"docs": "INSTALL.md"
+		},
+		{
+			"id": "paid-canary",
+			"name": "Paid Canary",
+			"group": "service",
+			"purpose": "PAID-ONLY-TEXT",
+			"tiers": {
+				"dev:sub": "built-in",
+				"ops": "built-in"
+			},
+			"enable": "PAID-ONLY-ENABLE",
+			"docs": "https://example.com/paid"
+		}
+	],
+	"generatedNote": "unknown top-level field"
+}

@@ -226,6 +226,7 @@ function buildSite(env) {
 		env: {
 			...process.env,
 			TESTED_SETUPS_FILE: fixture('tested-setups.json'),
+			INTEGRATIONS_FILE: fixture('integrations.json'),
 			PROGRESS_FILE: fixture('progress.json'),
 			PROGRESS_LIVE: 'true',
 			GITHUB_TOKEN: TOKEN,

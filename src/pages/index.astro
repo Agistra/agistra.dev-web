@@ -2,13 +2,19 @@
 import Layout from '../layouts/Layout.astro';
 import Hero from '../components/sections/Hero.astro';
 import Roster from '../components/sections/Roster.astro';
+import Integrations from '../components/sections/Integrations.astro';
 import TrustProof from '../components/sections/TrustProof.astro';
 import GraphPromo from '../components/sections/GraphPromo.astro';
+import { loadIntegrations, compareLink } from '../data/integrations.mjs';
+
+// Fails the build on a fetch error or unexpected data. See src/data/integrations.mjs.
+const { services, worksIn } = await loadIntegrations();
 ---
 
 <Layout>
 	<Hero />
 	<Roster />
+	<Integrations services={services} worksIn={worksIn} compare={compareLink()} />
 	<TrustProof />
 	<GraphPromo />
 </Layout>
